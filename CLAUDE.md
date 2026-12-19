@@ -1,0 +1,48 @@
+# Zarpe (export tracker)
+
+Web app for equipment exporters to track every unit (reefer trailers, dry vans, trucks) by VIN, from purchase to the destination port. Built for JES International Group (Miami); being turned into a paid product for other exporters.
+
+The owner is non-technical: keep explanations short and plain, and do the work rather than giving instructions.
+
+## Live
+
+- App: https://export-tracker-xi.vercel.app
+- Vercel: team `team_AMySMD28Nw70rwvyUuvpIrvj`, project `prj_Z1r9XE50EAFsNcS2mrnUHZizTdsx` (name `export-tracker`). Deploy with production target, Node 22.x, framework nextjs.
+- Supabase project id `fplsndjahntfglylztji` (us-east-1). Free tier: it pauses after about a week idle; restore it before database work.
+- Environment variables are set on Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Copy them into `.env.local` for local work (see `.env.example`).
+
+## Stack
+
+Next.js 14 App Router, TypeScript, Tailwind 3, Supabase (auth, Postgres with row-level security, storage bucket `unit-docs`), lucide-react, date-fns, read-excel-file. Fonts are self-hosted with @fontsource (Karla body, Spectral headings) because builds can't reach Google Fonts.
+
+## Layout
+
+- `app/page.tsx`: public sales page (English and Spanish, pricing, free trial button).
+- `app/(app)/`: the signed-in app. `layout.tsx` handles sign-in, joining a company by invite, and wraps pages in `PlanGate` (trial countdown and lock).
+  - `dashboard` (Overview), `units`, `shipments`, `clients`, `settings`, `billing`.
+- `app/s/[token]/page.tsx`: client status page, Spanish by default, reads the `client_portal` database function. Never shows cost, supplier, invoice or notes.
+- `components/`: `AppShell` (top menu and search), `UnitDrawer`, `ShipmentDrawer`, `ImportModal` (any spreadsheet with column matching), `Modals` (update by VIN, clean up statuses, shipment dialogs), `ui.tsx`.
+- `lib/`: `api.ts` (all database calls), `store.tsx` (app state), `importPagos.ts` (JES's own PAGOS A PROVEEDOR sheet), `importGeneric.ts` (any other sheet), `config.ts` (plans, prices, contact email, Stripe links), `labels.ts` (statuses), `vin.ts` (VIN check digit).
+- `supabase/*.sql`: the database setup, already applied to the live project, kept for reference.
+- `scripts/make-demo.ts` and `public/demo*.json`: demo data for local screenshots only. Never deploy `public/demo*.json` or `data/`.
+
+## Design
+
+"Sea chart" look: background `#F5F9F9`, ink `#0F2F3A`, shoal blue `#D5E8ED`, route magenta `#A0136B` (`route` in Tailwind). Headings in Spectral serif, big numbers in Spectral italic. Avoid generic SaaS styling.
+
+## Business
+
+- Plans in `lib/config.ts`: Starter $149/month, Team $299/month, 14-day free trial.
+- `orgs.plan` is `trial`, `starter`, `team` or `founder`. JES is `founder` (free). A database trigger stops customers changing their own plan.
+- Stripe is not connected yet. Once the owner has a Stripe account: create Payment Links for both plans, put them in `NEXT_PUBLIC_STRIPE_STARTER_LINK` / `NEXT_PUBLIC_STRIPE_TEAM_LINK`, and add a webhook that sets `orgs.plan` from `client_reference_id` (the org id).
+
+## Open items
+
+- Supabase Auth Site URL must be `https://export-tracker-xi.vercel.app`, otherwise confirmation emails link to localhost.
+- Most JES units still show "Purchased"; the owner should run Clean up statuses.
+- Starter's 3-member limit is not enforced in the app yet.
+- `ZZ TEST ORG` in the database is test data and can be deleted with the owner's OK.
+
+## Local testing
+
+`npm install`, then `npm run dev`. For a demo with fake data and no sign-in: `NEXT_PUBLIC_DEMO=1 npm run dev` (needs `public/demo.json`).
