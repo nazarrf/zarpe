@@ -24,6 +24,9 @@ export const PLANS: { key: PlanKey; name: string; price: number; en: string[]; e
   },
 ]
 
+/** Most team members (including pending invites) each plan allows. Missing means unlimited. */
+export const MEMBER_LIMIT: Record<string, number> = { starter: 3 }
+
 /** Plans that have full access. Anything else is a trial or has lapsed. */
 export const PAID = ['founder', 'starter', 'team']
 

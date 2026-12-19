@@ -2,7 +2,9 @@
 
 import { FormEvent, useState } from 'react'
 import { Download, Mail, Sparkles, Trash2, Upload, UserPlus } from 'lucide-react'
+import Link from 'next/link'
 import { useStore } from '@/lib/store'
+import { MEMBER_LIMIT } from '@/lib/config'
 import { fmtDate, num } from '@/lib/format'
 import { download, unitsToCsv } from '@/lib/csv'
 import { Avatar, Button, Card, CardHeader, Field, Input, PageHeader, Pill, Spinner } from '@/components/ui'
@@ -13,6 +15,10 @@ export default function SettingsPage() {
   const [email, setEmail] = useState('')
   if (!data) return <Spinner />
   const myRole = data.members.find((m) => m.user_id === me.id)?.role
+  const limit = org.plan ? MEMBER_LIMIT[org.plan] : undefined
+  const seats = data.members.length + data.invites.length
+  const full = limit !== undefined && seats >= limit
+  const isOwner = myRole === 'owner'
   const appUrl = typeof window !== 'undefined' ? window.location.origin : ''
 
   async function invite(e: FormEvent) {
@@ -93,6 +99,14 @@ export default function SettingsPage() {
               </li>
             ))}
           </ul>
+          {!isOwner ? (
+            <p className="border-t border-line p-5 text-sm text-muted">Only owners can invite people. Ask an owner on your team.</p>
+          ) : full ? (
+            <p className="border-t border-line p-5 text-sm text-ink">
+              Your plan includes up to {limit} team members, counting pending invites.{' '}
+              <Link href="/billing" className="font-bold text-brand-700 underline-offset-2 hover:underline">Upgrade to Team</Link> for unlimited members.
+            </p>
+          ) : (
           <form onSubmit={invite} className="flex flex-col gap-2 border-t border-line p-5 sm:flex-row sm:items-end">
             <Field label="Invite by email" className="flex-1" hint={<>They sign up at <span className="font-medium text-ink">{appUrl}</span> with this email and land in your company.</>}>
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="teammate@company.com" required />
@@ -101,6 +115,7 @@ export default function SettingsPage() {
               Invite
             </Button>
           </form>
+          )}
         </Card>
       </div>
     </>
