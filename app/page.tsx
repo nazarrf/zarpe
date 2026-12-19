@@ -85,7 +85,7 @@ export default function Home() {
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="flex rounded-lg border border-line p-0.5 text-xs font-bold" role="group" aria-label="Language">
             {(['en', 'es'] as Lang[]).map((l) => (
-              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`rounded-md px-2.5 py-1.5 ${lang === l ? 'bg-ink text-white' : 'text-muted'}`}>
+              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`rounded-md px-2.5 py-1.5 ${lang === l ? 'bg-brand-600 text-white' : 'text-muted'}`}>
                 {l.toUpperCase()}
               </button>
             ))}
@@ -99,10 +99,10 @@ export default function Home() {
           <Contours />
           <div className="relative mx-auto max-w-[1120px] px-4 pb-12 pt-14 sm:px-6 sm:pt-20">
             <h1 className="max-w-3xl text-[38px] leading-[1.08] text-ink sm:text-[56px]">{t.h1}</h1>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-[#34525C]">{t.sub}</p>
+            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">{t.sub}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link href="/dashboard?signup=1" className={cta}>{t.start}</Link>
-              <span className="text-sm text-[#34525C]">{t.noCard}</span>
+              <span className="text-sm text-muted">{t.noCard}</span>
             </div>
 
             <figure className="mt-14 rounded-md bg-canvas/80 px-5 pb-6 pt-5 sm:px-8">
@@ -139,7 +139,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="border-y border-line bg-white">
+        <section className="border-y border-line bg-panel">
           <div className="mx-auto max-w-[1120px] px-4 py-16 sm:px-6 sm:py-20">
             <h2 className="text-[30px] leading-tight text-ink sm:text-[36px]">{t.pricingTitle}</h2>
             <p className="mt-2 text-[15px] text-muted">{t.pricingSub}</p>

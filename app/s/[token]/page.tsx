@@ -75,7 +75,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
   if (p === 'invalid' || !sum)
     return (
       <main className="flex min-h-screen items-center justify-center p-6">
-        <div className="max-w-sm rounded-2xl border border-line bg-white p-6 text-center shadow-card">
+        <div className="max-w-sm rounded-2xl border border-line bg-panel p-6 text-center shadow-card">
           <p className="font-medium text-ink">{T.es.invalid}</p>
           <p className="mt-1 text-sm text-muted">{T.en.invalid}</p>
         </div>
@@ -90,15 +90,15 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-line bg-white">
+      <header className="border-b border-line bg-panel">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-xs font-bold tracking-wide text-white">{initials}</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold tracking-wide text-white">{initials}</span>
             <span className="truncate text-[15px] font-semibold text-ink">{p.org}</span>
           </div>
           <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
             {(['es', 'en'] as Lang[]).map((l) => (
-              <button key={l} onClick={() => setLang(l)} className={cx('rounded-md px-2.5 py-1', lang === l ? 'bg-white text-ink shadow-sm' : 'text-muted')}>
+              <button key={l} onClick={() => setLang(l)} className={cx('rounded-md px-2.5 py-1', lang === l ? 'bg-panel text-ink shadow-sm' : 'text-muted')}>
                 {l.toUpperCase()}
               </button>
             ))}
@@ -129,7 +129,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
             <h2 className="mb-2 text-sm font-semibold text-ink">{t.shipments}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {sum.ships.map((s) => (
-                <div key={s.ref} className="rounded-xl border border-line bg-white p-4 shadow-card">
+                <div key={s.ref} className="rounded-xl border border-line bg-panel p-4 shadow-card">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-sm font-semibold text-ink"><Ship className="h-4 w-4 text-brand-600" />{s.ref}</div>
@@ -148,7 +148,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
           </section>
         )}
 
-        <section className="rounded-xl border border-line bg-white shadow-card">
+        <section className="rounded-xl border border-line bg-panel shadow-card">
           <div className="flex flex-col gap-2 border-b border-line p-3">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
@@ -156,7 +156,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t.search}
-                className="h-9 w-full rounded-lg border border-line pl-8 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="h-9 w-full rounded-lg border border-line bg-canvas pl-8 pr-3 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
             </div>
             <div className="flex gap-1.5 overflow-x-auto">
@@ -198,7 +198,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
                     {isOpen && (
                       <ol className="grid grid-cols-2 gap-2 bg-slate-50/70 px-4 pb-4 pt-1 sm:grid-cols-6">
                         {FLOW.map((s, i) => (
-                          <li key={s} className={cx('rounded-lg border px-2.5 py-2 text-xs', idx >= i ? 'border-brand-100 bg-white' : 'border-dashed border-line text-slate-400')}>
+                          <li key={s} className={cx('rounded-lg border px-2.5 py-2 text-xs', idx >= i ? 'border-brand-100 bg-panel' : 'border-dashed border-line text-slate-400')}>
                             <div className="flex items-center gap-1 font-medium">
                               {idx >= i ? <Check className="h-3.5 w-3.5 text-brand-600" /> : <span className="h-3.5 w-3.5" />}
                               <span className={idx >= i ? 'text-ink' : ''}>{statusInfo(s)[lang]}</span>
@@ -207,7 +207,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
                           </li>
                         ))}
                         {u.shipment && (
-                          <li className="col-span-2 flex items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-2 text-xs sm:col-span-6">
+                          <li className="col-span-2 flex items-center gap-2 rounded-lg border border-line bg-panel px-2.5 py-2 text-xs sm:col-span-6">
                             <Anchor className="h-3.5 w-3.5 text-brand-600" />
                             <span className="text-ink">
                               {u.shipment.ref}
@@ -237,7 +237,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'emerald' }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-4 shadow-card">
+    <div className="rounded-xl border border-line bg-panel p-4 shadow-card">
       <div className="text-xs font-medium text-muted">{label}</div>
       <div className={cx('mt-1 text-2xl font-semibold tabular-nums', tone === 'emerald' ? 'text-emerald-600' : 'text-ink')}>{value}</div>
     </div>
@@ -248,7 +248,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   return (
     <button
       onClick={onClick}
-      className={cx('shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums', active ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-slate-600 hover:bg-slate-50')}
+      className={cx('shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums', active ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-panel text-slate-600 hover:bg-slate-50')}
     >
       {children}
     </button>

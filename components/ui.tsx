@@ -25,10 +25,10 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
       className={cx(
         'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-9 px-3.5 text-sm',
-        variant === 'primary' && 'bg-brand-600 text-white shadow-sm hover:bg-brand-700',
-        variant === 'secondary' && 'border border-line bg-white text-ink shadow-sm hover:bg-slate-50',
+        variant === 'primary' && 'bg-brand-600 text-white shadow-sm hover:bg-brand-800',
+        variant === 'secondary' && 'border border-line bg-panel text-ink shadow-sm hover:bg-slate-50',
         variant === 'ghost' && 'text-muted hover:bg-slate-100 hover:text-ink',
-        variant === 'danger' && 'border border-rose-200 bg-white text-rose-700 hover:bg-rose-50',
+        variant === 'danger' && 'border border-rose-200 bg-panel text-rose-700 hover:bg-rose-50',
         className,
       )}
       {...rest}
@@ -68,7 +68,7 @@ export function Pill({ children, tone = 'slate' }: { children: ReactNode; tone?:
 
 // ── Layout ───────────────────────────────────────────────────────────────
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx('min-w-0 rounded-xl border border-line bg-white shadow-card', className)}>{children}</section>
+  return <section className={cx('min-w-0 rounded-xl border border-line bg-panel shadow-card', className)}>{children}</section>
 }
 
 export function CardHeader({ title, subtitle, right }: { title: ReactNode; subtitle?: ReactNode; right?: ReactNode }) {
@@ -125,7 +125,7 @@ export function Callout({ children, tone = 'amber' }: { children: ReactNode; ton
 
 // ── Form controls ────────────────────────────────────────────────────────
 const control =
-  'w-full min-w-0 rounded-lg border border-line bg-white px-3 text-sm text-ink shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50'
+  'w-full min-w-0 rounded-lg border border-line bg-panel px-3 text-sm text-ink shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={cx(control, 'h-9', className)} {...p} />
@@ -205,7 +205,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         onMouseDown={(e) => e.stopPropagation()}
-        className={cx('flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-pop sm:rounded-2xl', width)}
+        className={cx('flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-panel shadow-pop sm:rounded-2xl', width)}
       >
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">
@@ -227,7 +227,7 @@ export function Drawer({ title, subtitle, onClose, children, actions }: { title:
   useEscape(onClose)
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/30" onMouseDown={onClose}>
-      <aside onMouseDown={(e) => e.stopPropagation()} className="flex h-full w-full max-w-xl flex-col bg-white shadow-pop animate-in">
+      <aside onMouseDown={(e) => e.stopPropagation()} className="flex h-full w-full max-w-xl flex-col bg-panel shadow-pop animate-in">
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">
             <div className="truncate text-base font-semibold text-ink">{title}</div>
@@ -262,7 +262,7 @@ export function Menu({ button, children, align = 'left', up = false }: { button:
       {open && (
         <div
           className={cx(
-            'absolute z-50 min-w-[190px] rounded-lg border border-line bg-white p-1 shadow-pop',
+            'absolute z-50 min-w-[190px] rounded-lg border border-line bg-panel p-1 shadow-pop',
             align === 'right' ? 'right-0' : 'left-0',
             up ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
           )}

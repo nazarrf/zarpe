@@ -25,7 +25,7 @@ export default function BillingPage() {
         {PLANS.map((p) => {
           const current = org.plan === p.key
           return (
-            <section key={p.key} className={cx('rounded-md border bg-white p-6', current ? 'border-route' : 'border-line')}>
+            <section key={p.key} className={cx('rounded-md border bg-panel p-6', current ? 'border-route' : 'border-line')}>
               <h2 className="text-[22px] text-ink">{p.name}</h2>
               <p className="mt-1">
                 <span className="font-serif text-[40px] italic leading-none text-ink">${p.price}</span>

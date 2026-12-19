@@ -12,7 +12,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
       <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
         <circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M15 3v24M3 15h24" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
-        <path d="M15 6l3 9-3 9-3-9z" fill={dark ? '#E0559E' : '#A0136B'} />
+        <path d="M15 6l3 9-3 9-3-9z" fill="#E0559E" />
       </svg>
       <span className="font-serif text-[26px] font-semibold italic leading-none">Zarpe</span>
     </span>
@@ -20,7 +20,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
 }
 
 /** Faint depth contours, as on a sea chart. Decoration only. */
-export function Contours({ className = '', stroke = '#A7CAD4' }: { className?: string; stroke?: string }) {
+export function Contours({ className = '', stroke = 'rgba(127,200,214,0.22)' }: { className?: string; stroke?: string }) {
   return (
     <svg className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} viewBox="0 0 1120 330" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 250 C220 210 360 290 560 240 S900 180 1120 230" fill="none" stroke={stroke} strokeWidth="1.2" />

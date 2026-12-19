@@ -94,7 +94,7 @@ function OrgGate({ userId, email, children }: { userId: string; email: string; c
     )
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <form onSubmit={create} className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-card">
+      <form onSubmit={create} className="w-full max-w-sm rounded-2xl border border-line bg-panel p-6 shadow-card">
         <Logo />
         <h1 className="mt-6 text-xl font-semibold text-ink">Set up your company</h1>
         <p className="mt-1 text-sm text-muted">If a teammate invited you, ask them to add {email} under Settings → Team, then refresh.</p>

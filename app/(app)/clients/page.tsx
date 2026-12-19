@@ -63,7 +63,7 @@ export default function ClientsPage() {
                           {copied === s.id ? 'Copied' : 'Copy link'}
                         </Button>
                         <a
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink shadow-sm hover:bg-slate-50"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-2.5 text-[13px] font-medium text-ink shadow-sm hover:bg-slate-50"
                           target="_blank"
                           rel="noreferrer"
                           href={`https://wa.me/?text=${encodeURIComponent(`Estado de sus unidades: ${url(s)}`)}`}

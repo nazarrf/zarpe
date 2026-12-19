@@ -328,7 +328,7 @@ function Units() {
 
       {selected.size > 0 && (
         <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
-          <div className="flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-2 pl-4 shadow-pop">
+          <div className="flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-line bg-panel p-2 pl-4 shadow-pop">
             <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
               <ListChecks className="h-4 w-4 text-brand-600" />
               {num(selected.size)} selected

@@ -112,7 +112,7 @@ function Overview({ unitId }: { unitId: string }) {
                   title={statusInfo(s).en}
                   className={cx(
                     'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
-                    done ? 'bg-brand-600 text-white' : 'border border-line bg-white text-slate-400',
+                    done ? 'bg-brand-600 text-white' : 'border border-line bg-panel text-slate-400',
                     idx === i && 'ring-4 ring-brand-100',
                   )}
                 >
@@ -249,7 +249,7 @@ function History({ unitId }: { unitId: string }) {
     <ol className="relative space-y-5 border-l border-line pl-5">
       {events.map((e) => (
         <li key={e.id} className="relative">
-          <span className={cx('absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white', statusInfo(e.status).dot)} />
+          <span className={cx('absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-panel', statusInfo(e.status).dot)} />
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={e.status} />
             <span className="text-xs text-muted">{format(parseISO(e.created_at), 'MMM d, yyyy · h:mm a')}</span>

@@ -28,7 +28,7 @@ Next.js 14 App Router, TypeScript, Tailwind 3, Supabase (auth, Postgres with row
 
 ## Design
 
-"Sea chart" look: background `#F5F9F9`, ink `#0F2F3A`, shoal blue `#D5E8ED`, route magenta `#A0136B` (`route` in Tailwind). Headings in Spectral serif, big numbers in Spectral italic. Avoid generic SaaS styling.
+Dark "night chart" look (owner asked for dark, not white): canvas `#06161C`, panels `#0C222A` (`bg-panel`, never `bg-white`), shoal `#10303A`, lines `#1E3F4A`, ink text `#E4EEF0`, route magenta `#E0559E`. Colors live in `tailwind.config.ts`; the slate/amber/sky/violet/emerald/rose scales are inverted there so low numbers are dark tints and high numbers are light text. Headings in Spectral serif, big numbers in Spectral italic. Avoid generic SaaS styling.
 
 ## Business
 
@@ -40,7 +40,7 @@ Next.js 14 App Router, TypeScript, Tailwind 3, Supabase (auth, Postgres with row
 
 - Supabase Auth Site URL must be `https://export-tracker-xi.vercel.app`, otherwise confirmation emails link to localhost.
 - Most JES units still show "Purchased"; the owner should run Clean up statuses.
-- Starter's 3-member limit is not enforced in the app yet.
+- Starter's 3-member limit and owner-only invites are in the app; `supabase/v3-invites.sql` enforces them in the database but is not applied yet.
 - `ZZ TEST ORG` in the database is test data and can be deleted with the owner's OK.
 
 ## Local testing

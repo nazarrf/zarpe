@@ -9,14 +9,14 @@ import './globals.css'
 export const metadata: Metadata = {
   title: { default: 'Zarpe', template: '%s · Zarpe' },
   description: 'Every exported unit by VIN, from purchase to the destination port.',
-  appleWebApp: { capable: true, title: 'Zarpe', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'Zarpe', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F5F9F9',
+  themeColor: '#06161C',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

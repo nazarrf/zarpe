@@ -119,7 +119,7 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
 
       <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2" role="status" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-pop">
+          <div key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-lg border border-line bg-panel px-3.5 py-2.5 text-sm text-ink shadow-pop">
             {t.tone === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />}
             <span>{t.text}</span>
           </div>
@@ -183,11 +183,11 @@ function GlobalSearch() {
         }}
         placeholder="Find a VIN, BL or client"
         aria-label="Find a VIN, BL or client"
-        className="h-9 w-full rounded-full border border-line bg-white pl-9 pr-8 text-sm placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+        className="h-9 w-full rounded-full border border-line bg-panel pl-9 pr-8 text-sm placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
       />
       <kbd className="pointer-events-none absolute right-3 top-2 hidden rounded border border-line px-1.5 text-[11px] text-muted md:block">/</kbd>
       {focus && results.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-line bg-white p-1 shadow-pop">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-line bg-panel p-1 shadow-pop">
           {results.map((r) => (
             <button
               key={r.key}

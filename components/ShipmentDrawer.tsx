@@ -63,7 +63,7 @@ export function ShipmentDrawer({ shipmentId }: { shipmentId: string }) {
               onClick={() => x.key !== s.status && changeStatus(x.key)}
               className={cx(
                 'rounded-lg px-2 py-1.5 text-xs font-medium transition-colors',
-                x.key === s.status ? 'bg-white text-ink shadow-sm' : i < current ? 'text-brand-700 hover:bg-white/60' : 'text-muted hover:bg-white/60',
+                x.key === s.status ? 'bg-panel text-ink shadow-sm' : i < current ? 'text-brand-700 hover:bg-panel/60' : 'text-muted hover:bg-panel/60',
               )}
             >
               {x.en}

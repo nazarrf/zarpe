@@ -97,7 +97,7 @@ export default function DashboardPage() {
   return (
     <>
       {m.oldPurchased > 20 && (
-        <div className="mb-6 flex flex-col gap-3 rounded-md border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-md border border-line bg-panel p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-3">
             <span className="mt-0.5 h-fit rounded-md bg-brand-600 p-2 text-white">
               <Sparkles className="h-4 w-4" />
@@ -120,9 +120,9 @@ export default function DashboardPage() {
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-sm text-[#34525C]">{format(new Date(), 'EEEE, MMMM d')}</p>
+              <p className="text-sm text-muted">{format(new Date(), 'EEEE, MMMM d')}</p>
               <h1 className="mt-1 text-[32px] leading-tight text-ink sm:text-[40px]">{num(m.active)} units under way</h1>
-              <p className="mt-1 text-[15px] text-[#34525C]">{num(m.total)} on the books, {num(m.by.delivered ?? 0)} delivered</p>
+              <p className="mt-1 text-[15px] text-muted">{num(m.total)} on the books, {num(m.by.delivered ?? 0)} delivered</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button icon={<ScanLine className="h-4 w-4" />} onClick={() => setModal({ type: 'vins' })}>
@@ -155,7 +155,7 @@ export default function DashboardPage() {
               })}
             </ol>
           </div>
-          <p className="mt-6 text-sm text-[#34525C]">{facts}</p>
+          <p className="mt-6 text-sm text-muted">{facts}</p>
         </div>
       </section>
 

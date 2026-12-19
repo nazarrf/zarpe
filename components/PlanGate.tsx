@@ -17,7 +17,7 @@ export function PlanGate({ children }: { children: ReactNode }) {
   if (left >= 0)
     return (
       <>
-        <p className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-white px-4 py-2.5 text-sm text-ink">
+        <p className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-panel px-4 py-2.5 text-sm text-ink">
           <span>{left === 0 ? 'Your free trial ends today.' : `${left} day${left === 1 ? '' : 's'} left in your free trial.`}</span>
           <Link href="/billing" className="font-bold text-brand-700 underline-offset-2 hover:underline">See plans</Link>
         </p>

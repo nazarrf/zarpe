@@ -2,10 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  color-scheme: dark;
+}
+
 html,
 body {
-  background: #f5f9f9;
-  color: #0f2f3a;
+  background: #06161c;
+  color: #e4eef0;
+}
+
+::selection {
+  background: rgba(224, 85, 158, 0.35);
 }
 
 body {
@@ -55,6 +63,22 @@ h2 {
   width: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #b3d2db;
+  background: #2f6c7b;
   border-radius: 8px;
+}
+
+/* Native fields would otherwise get the browser's grey dark-mode fill. */
+@layer base {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    background-color: transparent;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: #1f7f92;
+  }
+  option {
+    background-color: #0c222a;
+  }
 }
