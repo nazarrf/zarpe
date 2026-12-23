@@ -93,7 +93,7 @@ export default function ClientPortal({ params }: { params: { token: string } }) 
       <header className="border-b border-line bg-panel">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold tracking-wide text-white">{initials}</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold tracking-wide text-onbrand">{initials}</span>
             <span className="truncate text-[15px] font-semibold text-ink">{p.org}</span>
           </div>
           <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
@@ -248,7 +248,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   return (
     <button
       onClick={onClick}
-      className={cx('shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums', active ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-panel text-slate-600 hover:bg-slate-50')}
+      className={cx('shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums', active ? 'border-brand-600 bg-brand-600 text-onbrand' : 'border-line bg-panel text-slate-600 hover:bg-slate-50')}
     >
       {children}
     </button>

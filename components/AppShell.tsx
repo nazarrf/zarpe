@@ -3,29 +3,52 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { CreditCard, LogOut, Search, CheckCircle2, AlertCircle, Menu as MenuIcon, X } from 'lucide-react'
+import { Sparkles, CreditCard, LogOut, CheckCircle2, AlertCircle, Menu as MenuIcon, X } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { displayVin } from '@/lib/format'
+import { deadlines } from '@/lib/deadlines'
+import { flaggedProof } from '@/lib/proof'
+import { rollup, pct } from '@/lib/money'
 import { Logo } from './AuthScreen'
 import { Avatar, Menu, cx } from './ui'
 import { UnitDrawer } from './UnitDrawer'
 import { ShipmentDrawer } from './ShipmentDrawer'
 import { VinsModal, CleanupModal, NewShipmentModal, AddToShipmentModal } from './Modals'
 import { ImportModal } from './ImportModal'
+import { ReadDocModal } from './ReadDocModal'
+import { AskPanel } from './AskPanel'
 
+// Each screen has a number key, like a terminal's function keys. Press 1 to 5 anywhere outside a text box.
 const NAV = [
-  { href: '/dashboard', label: 'Overview' },
-  { href: '/units', label: 'Units' },
-  { href: '/shipments', label: 'Shipments' },
-  { href: '/clients', label: 'Clients' },
-  { href: '/settings', label: 'Settings' },
+  { href: '/dashboard', label: 'Overview', key: '1' },
+  { href: '/units', label: 'Units', key: '2' },
+  { href: '/shipments', label: 'Shipments', key: '3' },
+  { href: '/clients', label: 'Clients', key: '4' },
+  { href: '/settings', label: 'Settings', key: '5' },
 ]
 
 export function AppShell({ children, onSignOut }: { children: ReactNode; onSignOut: () => void }) {
   const { org, me, data, modal, toasts, unitId, shipmentId } = useStore()
   const path = usePathname()
+  const router = useRouter()
   const [navOpen, setNavOpen] = useState(false)
+  const [askOpen, setAskOpen] = useState(false)
   useEffect(() => setNavOpen(false), [path])
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.metaKey || e.ctrlKey || e.altKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable) return
+      if (e.key === 'a' || e.key === 'A') {
+        e.preventDefault()
+        setAskOpen(true)
+        return
+      }
+      const n = NAV.find((x) => x.key === e.key)
+      if (n) router.push(n.href)
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [router])
 
   const counts: Record<string, number | undefined> = {
     '/units': data?.units.length,
@@ -40,16 +63,16 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
           key={n.href}
           href={n.href}
           aria-current={active ? 'page' : undefined}
+          aria-keyshortcuts={n.key}
           className={cx(
-            'inline-flex items-center gap-1.5 text-[15px] text-ink',
-            vertical ? 'rounded-md px-3 py-2.5 hover:bg-brand-50' : 'h-16 border-b-2 pt-0.5 hover:border-brand-200',
-            active ? 'font-bold' : 'font-medium',
-            !vertical && (active ? 'border-route' : 'border-transparent'),
-            vertical && active && 'bg-brand-50',
+            'group inline-flex items-center gap-2 font-mono text-[12.5px] uppercase tracking-[0.06em]',
+            vertical ? 'px-3 py-2.5 hover:bg-brand-50' : 'h-9 px-2.5',
+            active ? 'bg-brand-600 font-semibold text-onbrand' : 'text-ink hover:bg-brand-50 hover:text-brand-700',
           )}
         >
+          <span className={cx('text-[11px]', active ? 'text-onbrand/70' : 'text-brand-600')}>{n.key}</span>
           {n.label}
-          {counts[n.href] !== undefined && <span className="text-xs font-medium tabular-nums text-muted">{counts[n.href]}</span>}
+          {counts[n.href] !== undefined && <span className={cx('tabular-nums', active ? 'text-onbrand/70' : 'text-muted')}>{counts[n.href]}</span>}
         </Link>
       )
     })
@@ -57,25 +80,32 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-5 px-4 sm:px-6">
           <button onClick={() => setNavOpen((o) => !o)} className="-ml-1.5 rounded-md p-1.5 text-ink hover:bg-brand-50 lg:hidden" aria-label={navOpen ? 'Close menu' : 'Open menu'} aria-expanded={navOpen}>
             {navOpen ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
           <Link href="/dashboard" aria-label="Zarpe, overview">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
             {links(false)}
           </nav>
-          <div className="ml-auto hidden w-64 md:block xl:w-72">
+          <div className="ml-auto hidden w-72 md:block xl:w-96">
             <GlobalSearch />
           </div>
           <div className="flex-1 md:hidden" />
+          <button
+            onClick={() => setAskOpen(true)}
+            aria-keyshortcuts="a"
+            className="flex h-8 items-center gap-1.5 border border-brand-600 px-2.5 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-700 hover:bg-brand-600 hover:text-onbrand"
+          >
+            <Sparkles className="h-3.5 w-3.5" /> Ask AI
+          </button>
           <Menu
             align="right"
             button={(open) => (
               <button onClick={open} className="rounded-full" aria-label="Account">
-                <Avatar email={me.email} size={34} />
+                <Avatar email={me.email} size={30} />
               </button>
             )}
           >
@@ -95,6 +125,7 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
             )}
           </Menu>
         </div>
+        <Ticker />
         {navOpen && (
           <div className="border-t border-line bg-canvas px-4 pb-4 pt-3 lg:hidden">
             <div className="md:hidden">
@@ -107,10 +138,12 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
         )}
       </header>
 
-      <main className="mx-auto max-w-[1280px] px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+      <main className="mx-auto max-w-[1440px] px-4 py-5 pb-28 sm:px-6 lg:py-6">{children}</main>
 
       {unitId && <UnitDrawer key={unitId} unitId={unitId} />}
       {shipmentId && <ShipmentDrawer key={shipmentId} shipmentId={shipmentId} />}
+      {askOpen && <AskPanel onClose={() => setAskOpen(false)} />}
+      {modal?.type === 'readDoc' && <ReadDocModal />}
       {modal?.type === 'import' && <ImportModal />}
       {modal?.type === 'vins' && <VinsModal />}
       {modal?.type === 'cleanup' && <CleanupModal />}
@@ -119,7 +152,7 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
 
       <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2" role="status" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-lg border border-line bg-panel px-3.5 py-2.5 text-sm text-ink shadow-pop">
+          <div key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-2 border border-line border-l-2 border-l-route bg-panel px-3.5 py-2.5 font-mono text-[13px] text-ink shadow-pop">
             {t.tone === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />}
             <span>{t.text}</span>
           </div>
@@ -166,7 +199,7 @@ function GlobalSearch() {
 
   return (
     <div className="relative">
-      <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted" />
+      <span className="pointer-events-none absolute left-3 top-[7px] font-mono text-sm font-semibold text-route" aria-hidden="true">&gt;</span>
       <input
         ref={ref}
         value={q}
@@ -181,11 +214,11 @@ function GlobalSearch() {
           }
           if (e.key === 'Escape') ref.current?.blur()
         }}
-        placeholder="Find a VIN, BL or client"
+        placeholder="VIN, BL OR CLIENT"
         aria-label="Find a VIN, BL or client"
-        className="h-9 w-full rounded-full border border-line bg-panel pl-9 pr-8 text-sm placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+        className="h-8 w-full border border-line bg-panel pl-8 pr-16 font-mono text-[13px] uppercase text-brand-700 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none"
       />
-      <kbd className="pointer-events-none absolute right-3 top-2 hidden rounded border border-line px-1.5 text-[11px] text-muted md:block">/</kbd>
+      <kbd className="pointer-events-none absolute right-2 top-[6px] hidden bg-brand-600 px-1.5 font-mono text-[10.5px] font-semibold text-onbrand md:block">{focus ? 'GO' : '/'}</kbd>
       {focus && results.length > 0 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-line bg-panel p-1 shadow-pop">
           {results.map((r) => (
@@ -205,6 +238,55 @@ function GlobalSearch() {
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+/** Live strip under the menu: the numbers an exporter watches all day, like a market ticker. */
+function Ticker() {
+  const { data } = useStore()
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => {
+    setNow(new Date())
+    const t = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  const stats = useMemo(() => {
+    if (!data) return null
+    const by = (s: string) => data.units.filter((u) => u.status === s).length
+    const papers = data.units.filter((u) => flaggedProof(u, data.docKinds?.[u.id]).length).length
+    const dl = deadlines(data.shipments)
+    const m = rollup(data.units)
+    return [
+      { k: 'UNITS', v: data.units.length },
+      { k: 'AT PORT', v: by('at_port') },
+      { k: 'AT SEA', v: by('shipped') },
+      { k: 'DELIVERED', v: by('delivered') },
+      { k: 'ON HOLD', v: by('on_hold'), tone: by('on_hold') ? 'bad' : undefined },
+      { k: 'MISSING PAPERS', v: papers, tone: papers ? 'bad' : 'good' },
+      { k: 'DEADLINES 7D', v: dl.length, tone: dl.some((d) => d.urgent) ? 'bad' : dl.length ? 'warn' : 'good' },
+      ...(m.priced ? [{ k: 'MARGIN', v: `${pct(m.margin, m.sale)}%`, tone: m.margin >= 0 ? 'good' : 'bad' }] : []),
+    ] as { k: string; v: number | string; tone?: 'good' | 'bad' | 'warn' }[]
+  }, [data])
+  if (!stats) return null
+  const tz = (zone: string) => now?.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zone }) ?? '--:--'
+  return (
+    <div className="border-t border-line bg-panel">
+      <div className="scroll-thin mx-auto flex h-7 max-w-[1440px] items-center gap-5 overflow-x-auto whitespace-nowrap px-4 font-mono text-[11.5px] sm:px-6">
+        {stats.map((s) => (
+          <span key={s.k} className="flex items-center gap-1.5">
+            <span className="text-muted">{s.k}</span>
+            <span className={cx('font-semibold tabular-nums', s.tone === 'bad' ? 'text-rose-500' : s.tone === 'good' ? 'text-emerald-500' : s.tone === 'warn' ? 'text-amber-500' : 'text-brand-700')}>
+              {typeof s.v === 'number' ? s.v.toLocaleString('en-US') : s.v}
+            </span>
+          </span>
+        ))}
+        <span className="ml-auto flex items-center gap-4 pl-4 text-muted">
+          <span>MIA <span className="text-ink">{tz('America/New_York')}</span></span>
+          <span className="hidden sm:inline">SCL <span className="text-ink">{tz('America/Santiago')}</span></span>
+          <span className="hidden sm:inline">LIM <span className="text-ink">{tz('America/Lima')}</span></span>
+        </span>
+      </div>
     </div>
   )
 }

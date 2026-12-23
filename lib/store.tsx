@@ -9,6 +9,7 @@ export type ModalState =
   | { type: 'import' }
   | { type: 'vins' }
   | { type: 'cleanup' }
+  | { type: 'readDoc' }
   | { type: 'newShipment'; unitIds: string[]; onDone?: () => void }
   | { type: 'addToShipment'; unitIds: string[]; onDone?: () => void }
   | null

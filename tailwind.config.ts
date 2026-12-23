@@ -1,36 +1,40 @@
 import type { Config } from 'tailwindcss'
 
-// Zarpe: colors and type taken from nautical charts. Deep-water ink, shoal blue,
-// and the chart's magenta for routes.
+// Zarpe: a trading-terminal look. Black screen, amber data, dense monospace
+// figures, green for good and red for bad. Scales are inverted: low numbers are
+// dark tints, high numbers are bright text.
 const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Karla Variable"', 'Karla', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['Spectral', 'Georgia', 'serif'],
+        sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // "serif" was the big-figure face; it is now the terminal's mono.
+        serif: ['"IBM Plex Mono"', 'ui-monospace', 'Menlo', 'monospace'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'Menlo', 'monospace'],
       },
-      // Night chart: the same sea chart, read under a red-dimmed bridge light.
       colors: {
-        canvas: '#06161C',
-        panel: '#0C222A',
-        line: '#1E3F4A',
-        ink: '#E4EEF0',
-        muted: '#8DA7B0',
-        shoal: '#10303A',
-        route: '#E0559E',
-        brand: { 50: '#0F2E37', 100: '#143A45', 200: '#1E4F5C', 300: '#2F6C7B', 500: '#4FA3B5', 600: '#1F7F92', 700: '#7FC8D6', 800: '#2A94A8', 900: '#04121A' },
-        slate: { 50: '#0A1D24', 100: '#12282F', 200: '#1B333B', 300: '#2A4650', 400: '#6B8590', 500: '#8299A2', 600: '#A3B6BD', 700: '#C3D1D6', 900: '#020A0D' },
-        amber: { 50: '#2A2210', 200: '#5A4515', 500: '#F2B33D', 700: '#F5C366', 800: '#F7CF80', 900: '#FADDA0' },
-        sky: { 50: '#0E2838', 200: '#1D4A63', 500: '#38B6F0', 800: '#8FD3F5' },
-        violet: { 50: '#211A3A', 200: '#3E3270', 500: '#A48BFA', 800: '#C9B8FD' },
-        emerald: { 50: '#0D2B22', 200: '#1A5240', 500: '#2DD4A0', 600: '#3FDCAB', 700: '#6BE5BE', 800: '#8EECCD' },
-        rose: { 50: '#2E1420', 200: '#5C2338', 500: '#F4607E', 600: '#F57A93', 700: '#F890A5', 800: '#FAA7B8', 900: '#FCC2CE' },
+        canvas: '#000000',
+        panel: '#0A0A0A',
+        line: '#262626',
+        ink: '#E8E8E8',
+        muted: '#8C8C8C',
+        shoal: '#141414',
+        route: '#FF9F1C',
+        onbrand: '#000000',
+        brand: { 50: '#1A1206', 100: '#241907', 200: '#3D2A0A', 300: '#6B4A12', 500: '#FFA028', 600: '#FF9F1C', 700: '#FFB347', 800: '#FFB84D', 900: '#000000' },
+        slate: { 50: '#0F0F0F', 100: '#161616', 200: '#1F1F1F', 300: '#333333', 400: '#6E6E6E', 500: '#858585', 600: '#A6A6A6', 700: '#C7C7C7', 900: '#000000' },
+        amber: { 50: '#221E05', 200: '#4D440A', 500: '#FFD60A', 700: '#FFE14D', 800: '#FFE875', 900: '#FFF09E' },
+        sky: { 50: '#06182A', 200: '#0D3A63', 500: '#3FA9F5', 800: '#8CCBFA' },
+        violet: { 50: '#1E0F2A', 200: '#45206A', 500: '#C77DFF', 800: '#DDB3FF' },
+        emerald: { 50: '#06210F', 200: '#0E4A22', 500: '#22E06B', 600: '#3BE87C', 700: '#5CF08F', 800: '#86F5AC' },
+        rose: { 50: '#2A0A0A', 200: '#5C1414', 500: '#FF4D4D', 600: '#FF6666', 700: '#FF8080', 800: '#FF9999', 900: '#FFB3B3' },
       },
-      borderRadius: { xl: '6px', '2xl': '8px' },
+      borderRadius: { sm: '1px', DEFAULT: '2px', md: '2px', lg: '2px', xl: '3px', '2xl': '3px' },
       boxShadow: {
-        card: '0 1px 0 rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.03)',
-        pop: '0 16px 40px -8px rgba(0,0,0,0.6), 0 4px 10px -4px rgba(0,0,0,0.4)',
+        card: 'none',
+        sm: 'none',
+        pop: '0 0 0 1px #333, 0 12px 32px -8px rgba(0,0,0,0.9)',
       },
     },
   },

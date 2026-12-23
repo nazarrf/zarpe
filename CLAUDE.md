@@ -28,7 +28,12 @@ Next.js 14 App Router, TypeScript, Tailwind 3, Supabase (auth, Postgres with row
 
 ## Design
 
-Dark "night chart" look (owner asked for dark, not white): canvas `#06161C`, panels `#0C222A` (`bg-panel`, never `bg-white`), shoal `#10303A`, lines `#1E3F4A`, ink text `#E4EEF0`, route magenta `#E0559E`. Colors live in `tailwind.config.ts`; the slate/amber/sky/violet/emerald/rose scales are inverted there so low numbers are dark tints and high numbers are light text. Headings in Spectral serif, big numbers in Spectral italic. Avoid generic SaaS styling.
+Bloomberg-terminal look (owner asked for it on 2026-12-23): black canvas `#000`, panels `#0A0A0A` (`bg-panel`, never `bg-white`), lines `#262626`, ink `#E8E8E8`, amber accent `#FF9F1C` (`route`, `brand-600`; text on amber is `text-onbrand`, black). Green `emerald` is good, red `rose` is bad. IBM Plex Sans for text, IBM Plex Mono for headings, figures, VINs and table headers (`font-serif` now maps to the mono, kept for the big figures). Square corners. Number keys 1 to 5 switch screens, `A` opens Ask AI, `/` focuses search. Colors live in `tailwind.config.ts`; the slate/amber/sky/violet/emerald/rose scales are inverted there so low numbers are dark tints and high numbers are light text.
+
+## AI
+
+- `app/api/ai/read` (document reader) and `app/api/ai/ask` (Ask Zarpe) call Claude (`claude-opus-5-6`, structured outputs, server-side fallbacks) with the server-only `ANTHROPIC_API_KEY`. Without the key they answer "AI is not switched on yet" (demo mode returns canned answers from `lib/ai/demo.ts`).
+- Both routes check the Supabase session token. The assistant gets a compact copy of what the person already sees (`lib/ai/client.ts` `summarize`), never database access. Changes it suggests, and drafts from documents, are applied only after the person confirms.
 
 ## Business
 

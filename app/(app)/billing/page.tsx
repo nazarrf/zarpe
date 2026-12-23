@@ -44,7 +44,7 @@ export default function BillingPage() {
               ) : org.plan === 'founder' ? null : (
                 <a
                   href={subscribeUrl(p, org.id, org.name, me.email)}
-                  className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white hover:bg-brand-800"
+                  className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-onbrand hover:bg-brand-800"
                 >
                   {p.link ? `Subscribe to ${p.name}` : `Request ${p.name}`}
                 </a>

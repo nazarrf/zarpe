@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import Link from 'next/link'
 import { differenceInCalendarDays, format, parseISO, subDays } from 'date-fns'
-import { Upload, ScanLine, Sparkles } from 'lucide-react'
+import { Upload, ScanLine, Sparkles, FileScan } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { FLOW, ISSUES, STALE_DAYS, statusInfo } from '@/lib/labels'
 import { ago, daysInStatus, daysUntil, displayVin, fmtShort, isStale, num } from '@/lib/format'
@@ -113,7 +113,7 @@ export default function DashboardPage() {
       {m.oldPurchased > 20 && (
         <div className="mb-6 flex flex-col gap-3 rounded-md border border-line bg-panel p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-3">
-            <span className="mt-0.5 h-fit rounded-md bg-brand-600 p-2 text-white">
+            <span className="mt-0.5 h-fit rounded-md bg-brand-600 p-2 text-onbrand">
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
@@ -139,6 +139,9 @@ export default function DashboardPage() {
               <p className="mt-1 text-[15px] text-muted">{num(m.total)} on the books, {num(m.by.delivered ?? 0)} delivered</p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Button icon={<FileScan className="h-4 w-4" />} onClick={() => setModal({ type: 'readDoc' })}>
+                Read a document
+              </Button>
               <Button icon={<ScanLine className="h-4 w-4" />} onClick={() => setModal({ type: 'vins' })}>
                 Update by VIN
               </Button>

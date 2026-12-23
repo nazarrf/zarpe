@@ -25,7 +25,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
       className={cx(
         'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-9 px-3.5 text-sm',
-        variant === 'primary' && 'bg-brand-600 text-white shadow-sm hover:bg-brand-800',
+        variant === 'primary' && 'bg-brand-600 text-onbrand shadow-sm hover:bg-brand-800',
         variant === 'secondary' && 'border border-line bg-panel text-ink shadow-sm hover:bg-slate-50',
         variant === 'ghost' && 'text-muted hover:bg-slate-100 hover:text-ink',
         variant === 'danger' && 'border border-rose-200 bg-panel text-rose-700 hover:bg-rose-50',

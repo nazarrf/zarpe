@@ -31,7 +31,7 @@ export function PlanGate({ children }: { children: ReactNode }) {
       <p className="mt-3 text-[15px] text-muted">
         Your units, shipments and documents are safe, and your clients&rsquo; status pages keep working. Choose a plan to pick up where you left off.
       </p>
-      <Link href="/billing" className="mt-6 inline-flex h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-bold text-white hover:bg-brand-800">
+      <Link href="/billing" className="mt-6 inline-flex h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-bold text-onbrand hover:bg-brand-800">
         Choose a plan
       </Link>
     </div>

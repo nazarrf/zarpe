@@ -5,28 +5,26 @@ import { Ship, ShieldCheck, FileCheck2, Share2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Button, Field, Input } from './ui'
 
-/** Compass mark + name. The needle is the chart's route magenta. */
+/** Terminal mark: an amber key cap with Z, then the name in mono caps. */
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2 ${dark ? 'text-white' : 'text-ink'}`}>
-      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
-        <circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M15 3v24M3 15h24" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
-        <path d="M15 6l3 9-3 9-3-9z" fill="#E0559E" />
-      </svg>
-      <span className="font-serif text-[26px] font-semibold italic leading-none">Zarpe</span>
+      <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-route font-mono text-[17px] font-semibold leading-none text-onbrand" aria-hidden="true">
+        Z
+      </span>
+      <span className="font-mono text-[19px] font-semibold uppercase leading-none tracking-[0.18em]">Zarpe</span>
     </span>
   )
 }
 
-/** Faint depth contours, as on a sea chart. Decoration only. */
-export function Contours({ className = '', stroke = 'rgba(127,200,214,0.22)' }: { className?: string; stroke?: string }) {
+/** Faint terminal grid behind hero panels. Decoration only. */
+export function Contours({ className = '', stroke = 'rgba(255,159,28,0.07)' }: { className?: string; stroke?: string }) {
   return (
-    <svg className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} viewBox="0 0 1120 330" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 250 C220 210 360 290 560 240 S900 180 1120 230" fill="none" stroke={stroke} strokeWidth="1.2" />
-      <path d="M0 290 C260 250 420 320 620 280 S940 230 1120 270" fill="none" stroke={stroke} strokeWidth="1.2" strokeDasharray="6 5" />
-      <path d="M0 60 C200 90 420 30 640 70 S960 110 1120 60" fill="none" stroke={stroke} strokeWidth="1.2" opacity="0.7" />
-    </svg>
+    <div
+      className={`pointer-events-none absolute inset-0 ${className}`}
+      style={{ backgroundImage: `linear-gradient(${stroke} 1px, transparent 1px), linear-gradient(90deg, ${stroke} 1px, transparent 1px)`, backgroundSize: '32px 32px' }}
+      aria-hidden="true"
+    />
   )
 }
 
@@ -56,7 +54,7 @@ export function AuthScreen() {
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <section className="relative hidden overflow-hidden bg-brand-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <Contours stroke="rgba(213,232,237,0.18)" />
+        <Contours />
         <div className="relative">
           <Logo dark />
         </div>

@@ -80,7 +80,7 @@ export default function Home() {
     if (supabaseConfigured) supabase().auth.getSession().then(({ data }) => data.session && router.replace('/dashboard'))
   }, [router])
 
-  const cta = 'inline-flex h-12 items-center rounded-lg bg-brand-600 px-6 text-[15px] font-bold text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-route'
+  const cta = 'inline-flex h-12 items-center rounded-lg bg-brand-600 px-6 text-[15px] font-bold text-onbrand hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-route'
 
   return (
     <div lang={lang} className="min-h-screen">
@@ -89,7 +89,7 @@ export default function Home() {
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="flex rounded-lg border border-line p-0.5 text-xs font-bold" role="group" aria-label="Language">
             {(['en', 'es'] as Lang[]).map((l) => (
-              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`rounded-md px-2.5 py-1.5 ${lang === l ? 'bg-brand-600 text-white' : 'text-muted'}`}>
+              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`rounded-md px-2.5 py-1.5 ${lang === l ? 'bg-brand-600 text-onbrand' : 'text-muted'}`}>
                 {l.toUpperCase()}
               </button>
             ))}

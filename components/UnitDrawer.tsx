@@ -117,7 +117,7 @@ function Overview({ unitId, onDocs }: { unitId: string; onDocs?: () => void }) {
                   title={statusInfo(s).en}
                   className={cx(
                     'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
-                    done ? 'bg-brand-600 text-white' : 'border border-line bg-panel text-slate-400',
+                    done ? 'bg-brand-600 text-onbrand' : 'border border-line bg-panel text-slate-400',
                     idx === i && 'ring-4 ring-brand-100',
                   )}
                 >
