@@ -28,7 +28,7 @@ Next.js 14 App Router, TypeScript, Tailwind 3, Supabase (auth, Postgres with row
 
 ## Design
 
-Bloomberg-terminal look (owner asked for it on 2026-12-23): black canvas `#000`, panels `#0A0A0A` (`bg-panel`, never `bg-white`), lines `#262626`, ink `#E8E8E8`, amber accent `#FF9F1C` (`route`, `brand-600`; text on amber is `text-onbrand`, black). Green `emerald` is good, red `rose` is bad. IBM Plex Sans for text, IBM Plex Mono for headings, figures, VINs and table headers (`font-serif` now maps to the mono, kept for the big figures). Square corners. Number keys 1 to 8 switch screens, `A` opens Ask AI, `/` focuses search. Colors live in `tailwind.config.ts`; the slate/amber/sky/violet/emerald/rose scales are inverted there so low numbers are dark tints and high numbers are light text.
+Bloomberg-terminal look (owner asked for it on 2026-12-23): black canvas `#000`, panels `#0A0A0A` (`bg-panel`, never `bg-white`), lines `#262626`, ink `#E8E8E8`, amber accent `#FF9F1C` (`route`, `brand-600`; text on amber is `text-onbrand`, black). Green `emerald` is good, red `rose` is bad. IBM Plex Sans for text, IBM Plex Mono for headings, figures, VINs and table headers (`font-serif` now maps to the mono, kept for the big figures). Square corners. Number keys 1 to 9 switch screens, `A` opens Ask AI, `/` focuses search. Colors live in `tailwind.config.ts`; the slate/amber/sky/violet/emerald/rose scales are inverted there so low numbers are dark tints and high numbers are light text.
 
 ## AI
 

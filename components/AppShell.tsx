@@ -19,7 +19,7 @@ import { ImportModal } from './ImportModal'
 import { ReadDocModal } from './ReadDocModal'
 import { AskPanel } from './AskPanel'
 
-// Each screen has a number key, like a terminal's function keys. Press 1 to 8 anywhere outside a text box.
+// Each screen has a number key, like a terminal's function keys. Press 1 to 9 anywhere outside a text box.
 const NAV = [
   { href: '/dashboard', label: 'Overview', key: '1' },
   { href: '/units', label: 'Units', key: '2' },
@@ -27,8 +27,9 @@ const NAV = [
   { href: '/orders', label: 'Orders', key: '4' },
   { href: '/suppliers', label: 'Suppliers', key: '5' },
   { href: '/clients', label: 'Clients', key: '6' },
-  { href: '/activity', label: 'Log', key: '7' },
-  { href: '/settings', label: 'Settings', key: '8' },
+  { href: '/calculator', label: 'Quote', key: '7' },
+  { href: '/activity', label: 'Log', key: '8' },
+  { href: '/settings', label: 'Settings', key: '9' },
 ]
 
 export function AppShell({ children, onSignOut }: { children: ReactNode; onSignOut: () => void }) {
@@ -76,7 +77,7 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
         >
           <span className={cx('text-[11px]', active ? 'text-onbrand/70' : 'text-brand-600')}>{n.key}</span>
           {n.label}
-          {counts[n.href] !== undefined && <span className={cx('tabular-nums', active ? 'text-onbrand/70' : 'text-muted')}>{counts[n.href]}</span>}
+          {counts[n.href] !== undefined && <span className={cx('tabular-nums', !vertical && 'hidden 2xl:inline', active ? 'text-onbrand/70' : 'text-muted')}>{counts[n.href]}</span>}
         </Link>
       )
     })
@@ -94,7 +95,7 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
           <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
             {links(false)}
           </nav>
-          <div className="ml-auto hidden min-w-0 max-w-sm flex-1 md:block">
+          <div className="ml-auto hidden min-w-[200px] max-w-sm flex-1 md:block">
             <GlobalSearch />
           </div>
           <div className="flex-1 md:hidden" />
