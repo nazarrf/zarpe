@@ -8,8 +8,8 @@ html {
 
 html,
 body {
-  background: #000000;
-  color: #e8e8e8;
+  background: #05080d;
+  color: #e4eaf2;
 }
 
 ::selection {
@@ -31,7 +31,7 @@ h3 {
 h2 {
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: #ffb347;
+  color: #7cc8e0;
 }
 
 /* Table headers read like terminal column labels. */
@@ -84,7 +84,7 @@ th {
   width: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #333333;
+  background: #2b3748;
   border-radius: 0;
 }
 
@@ -97,10 +97,10 @@ th {
   }
   input[type='checkbox'],
   input[type='radio'] {
-    accent-color: #ff9f1c;
+    accent-color: #ff6b2c;
   }
   option {
-    background-color: #0a0a0a;
+    background-color: #0b1018;
   }
 }
 

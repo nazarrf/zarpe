@@ -8,7 +8,7 @@ export const STATUSES: { key: Status; en: string; es: string; badge: string; dot
   { key: 'pickup', en: 'Pickup', es: 'Por recoger', badge: 'bg-amber-50 text-amber-800 ring-amber-200', dot: 'bg-amber-500', bar: '#FFD60A' },
   { key: 'in_transit', en: 'In transit', es: 'En tránsito', badge: 'bg-sky-50 text-sky-800 ring-sky-200', dot: 'bg-sky-500', bar: '#3FA9F5' },
   { key: 'at_port', en: 'At port', es: 'En puerto', badge: 'bg-violet-50 text-violet-800 ring-violet-200', dot: 'bg-violet-500', bar: '#C77DFF' },
-  { key: 'shipped', en: 'Shipped', es: 'Embarcado', badge: 'bg-brand-50 text-brand-700 ring-brand-200', dot: 'bg-brand-600', bar: '#FF9F1C' },
+  { key: 'shipped', en: 'Shipped', es: 'Embarcado', badge: 'bg-brand-50 text-brand-700 ring-brand-200', dot: 'bg-brand-600', bar: '#FF6B2C' },
   { key: 'delivered', en: 'Delivered', es: 'Entregado', badge: 'bg-emerald-50 text-emerald-800 ring-emerald-200', dot: 'bg-emerald-500', bar: '#22E06B' },
   { key: 'on_hold', en: 'On hold', es: 'En espera', badge: 'bg-rose-50 text-rose-800 ring-rose-200', dot: 'bg-rose-500', bar: '#FF4D4D' },
 ]

@@ -18,7 +18,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
 }
 
 /** Faint terminal grid behind hero panels. Decoration only. */
-export function Contours({ className = '', stroke = 'rgba(255,159,28,0.07)' }: { className?: string; stroke?: string }) {
+export function Contours({ className = '', stroke = 'rgba(124,200,224,0.06)' }: { className?: string; stroke?: string }) {
   return (
     <div
       className={`pointer-events-none absolute inset-0 ${className}`}

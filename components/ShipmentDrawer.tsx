@@ -1,4 +1,5 @@
 'use client'
+import { LiveTrack } from '@/components/LiveTrack'
 
 import { useMemo, useState } from 'react'
 import { Anchor, FileText, Plus, Trash2, X } from 'lucide-react'
@@ -89,6 +90,7 @@ export function ShipmentDrawer({ shipmentId }: { shipmentId: string }) {
           <Stat label="Free time ends" value={s.free_until ? fmtDate(s.free_until, 'MMM d, yyyy') : '—'} />
           <Stat label="Margin" value={money.priced ? `${usd(money.margin)} on ${money.priced}` : '—'} />
         </div>
+        <LiveTrack s={s} onApply={(patch) => run(() => api.updateShipment(s.id, patch), 'Shipment updated from the carrier')} />
         {warn.map((w) => (
           <p key={w.kind} className={cx('mt-3 rounded-lg px-3 py-2 text-sm font-medium', w.urgent ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800')}>{w.text}</p>
         ))}

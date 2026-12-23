@@ -87,3 +87,17 @@ export function summarize(data: Snapshot, today = new Date()): string {
     ...(dl.length ? dl : ['none']),
   ].join('\n')
 }
+
+export type Tracked = {
+  status: 'pending' | 'tracking' | 'failed'
+  id?: string
+  error?: string
+  shipment?: { carrier: string | null; vessel: string | null; voyage: string | null; origin_port: string | null; dest_port: string | null; etd: string | null; departed: boolean; eta: string | null; arrived: boolean; checked_at: string | null }
+}
+
+/** Starts live tracking for a BL or booking number. */
+export const startTracking = (number: string) =>
+  call<Tracked>('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number }) })
+
+/** Latest carrier data for a tracking started earlier. */
+export const checkTracking = (id: string) => call<Tracked>(`/api/track?id=${encodeURIComponent(id)}`, { method: 'GET' })
