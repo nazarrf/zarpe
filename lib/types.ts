@@ -95,3 +95,6 @@ export type PurchaseOrder = {
   lines: POLine[]
   created_at: string
 }
+
+/** A no-login link for a supplier or forwarder (v6). */
+export type PartnerLink = { id: string; kind: 'supplier' | 'forwarder'; name: string; token: string; revoked: boolean; created_at: string }

@@ -1,6 +1,6 @@
 // In-memory backend used only when NEXT_PUBLIC_DEMO=1 (screenshots and local testing).
 import type { Api, Snapshot } from './api'
-import type { Activity, PurchaseOrder, Shipment, Unit, UnitDoc, UnitEvent } from './types'
+import type { Activity, PartnerLink, PurchaseOrder, Shipment, Unit, UnitDoc, UnitEvent } from './types'
 
 let n = 0
 const id = (p: string) => `${p}${Date.now().toString(36)}${(n++).toString(36)}`
@@ -11,6 +11,7 @@ export function demoApi(seed: Snapshot & { events?: UnitEvent[] }): Api {
   const events: UnitEvent[] = structuredClone(seed.events ?? seed.recent)
   const docs: (UnitDoc & { url: string })[] = []
   const pos: PurchaseOrder[] = structuredClone((seed as { pos?: PurchaseOrder[] }).pos ?? [])
+  const links: PartnerLink[] = []
   let actN = 0
   const byId = new Map(s.units.map((u) => [u.id, u]))
   // Seed the log from past status changes so the screen isn't empty.
@@ -154,6 +155,17 @@ export function demoApi(seed: Snapshot & { events?: UnitEvent[] }): Api {
       pos.unshift(row)
       act('purchase_order', row.id, row.number, 'created')
       return row.id
+    },
+    async listPartnerLinks() {
+      return structuredClone(links)
+    },
+    async createPartnerLink(kind, name) {
+      const ex = links.find((l) => l.kind === kind && l.name === name)
+      if (ex) ex.revoked = false
+      else links.push({ id: id('pl'), kind, name, token: `demo-${kind}-${encodeURIComponent(name)}`, revoked: false, created_at: new Date().toISOString() })
+    },
+    async setPartnerRevoked(lid, revoked) {
+      links.find((l) => l.id === lid)!.revoked = revoked
     },
     async deletePO(pid) {
       const i = pos.findIndex((x) => x.id === pid)

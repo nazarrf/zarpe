@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import type { ParsedUnit } from './importPagos'
-import type { DocKind, Invite, Member, Share, Shipment, Status, Unit, UnitDoc, UnitEvent, Activity, PurchaseOrder } from './types'
+import type { DocKind, Invite, Member, Share, Shipment, Status, Unit, UnitDoc, UnitEvent, Activity, PurchaseOrder, PartnerLink } from './types'
 
 export type SetStatusResult = { updated: number; matched: number; not_found: string[]; ambiguous: string[] }
 
@@ -45,6 +45,10 @@ export type Api = {
   listPOs(): Promise<PurchaseOrder[] | null>
   savePO(po: Omit<PurchaseOrder, 'id' | 'created_at'> & { id?: string }): Promise<string>
   deletePO(id: string): Promise<void>
+  /** Supplier and forwarder links (v6). null when the database doesn't have them yet. */
+  listPartnerLinks(): Promise<PartnerLink[] | null>
+  createPartnerLink(kind: PartnerLink['kind'], name: string): Promise<void>
+  setPartnerRevoked(id: string, revoked: boolean): Promise<void>
 }
 
 /** A missing v5 table shows up as one of these errors; the app then hides or explains the feature. */
@@ -60,7 +64,7 @@ function withoutEmptyV4<T extends Partial<ShipmentInput>>(s: T): T {
 
 /** Turns a missing-column error from an older database into a plain message. */
 function explain(msg: string) {
-  return /column .*(costs|sale_price|cutoff|free_until|payments|purchase_orders|activity|profile)/i.test(msg) || /(costs|sale_price|cutoff|free_until|payments|purchase_orders|activity|profile).*schema cache/i.test(msg)
+  return /column .*(costs|sale_price|cutoff|free_until|payments|purchase_orders|activity|profile|partner_links)/i.test(msg) || /(costs|sale_price|cutoff|free_until|payments|purchase_orders|activity|profile|partner_links).*schema cache/i.test(msg)
     ? 'This needs a quick database update (v4) before it can be saved. Ask your Zarpe admin.'
     : msg
 }
@@ -211,6 +215,20 @@ export function supabaseApi(orgId: string): Api {
     },
     async deletePO(id) {
       must(await sb().from('purchase_orders').delete().eq('id', id))
+    },
+    async listPartnerLinks() {
+      const r = await sb().from('partner_links').select('id,kind,name,token,revoked,created_at').eq('org_id', orgId).order('name')
+      if (r.error) {
+        if (missingTable(r.error.message)) return null
+        throw new Error(r.error.message)
+      }
+      return r.data as PartnerLink[]
+    },
+    async createPartnerLink(kind, name) {
+      must(await sb().from('partner_links').upsert({ org_id: orgId, kind, name, revoked: false }, { onConflict: 'org_id,kind,name' }))
+    },
+    async setPartnerRevoked(id, revoked) {
+      must(await sb().from('partner_links').update({ revoked }).eq('id', id))
     },
   }
 }

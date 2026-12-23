@@ -6,6 +6,7 @@ import { useStore } from '@/lib/store'
 import { allocate, balance, bySupplier, owed, paid, type SupplierRow } from '@/lib/payments'
 import { fmtDate, num, usd } from '@/lib/format'
 import { pct } from '@/lib/money'
+import { PartnerLinks } from '@/components/PartnerLinks'
 import { Button, Card, Empty, Field, Input, Modal, PageHeader, Spinner, StatusBadge, cx } from '@/components/ui'
 
 export default function SuppliersPage() {
@@ -63,6 +64,7 @@ export default function SuppliersPage() {
           </div>
         )}
       </Card>
+      <PartnerLinks />
       {paying && <PayModal row={paying} onClose={() => setPaying(null)} />}
     </>
   )
