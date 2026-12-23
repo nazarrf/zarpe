@@ -19,14 +19,16 @@ import { ImportModal } from './ImportModal'
 import { ReadDocModal } from './ReadDocModal'
 import { AskPanel } from './AskPanel'
 
-// Each screen has a number key, like a terminal's function keys. Press 1 to 6 anywhere outside a text box.
+// Each screen has a number key, like a terminal's function keys. Press 1 to 8 anywhere outside a text box.
 const NAV = [
   { href: '/dashboard', label: 'Overview', key: '1' },
   { href: '/units', label: 'Units', key: '2' },
   { href: '/shipments', label: 'Shipments', key: '3' },
-  { href: '/suppliers', label: 'Suppliers', key: '4' },
-  { href: '/clients', label: 'Clients', key: '5' },
-  { href: '/settings', label: 'Settings', key: '6' },
+  { href: '/orders', label: 'Orders', key: '4' },
+  { href: '/suppliers', label: 'Suppliers', key: '5' },
+  { href: '/clients', label: 'Clients', key: '6' },
+  { href: '/activity', label: 'Log', key: '7' },
+  { href: '/settings', label: 'Settings', key: '8' },
 ]
 
 export function AppShell({ children, onSignOut }: { children: ReactNode; onSignOut: () => void }) {
@@ -67,8 +69,8 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
           aria-current={active ? 'page' : undefined}
           aria-keyshortcuts={n.key}
           className={cx(
-            'group inline-flex items-center gap-2 font-mono text-[12.5px] uppercase tracking-[0.06em]',
-            vertical ? 'px-3 py-2.5 hover:bg-brand-50' : 'h-9 px-2.5',
+            'group inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[12.5px] uppercase tracking-[0.06em]',
+            vertical ? 'px-3 py-2.5 hover:bg-brand-50' : 'h-9 px-2',
             active ? 'bg-brand-600 font-semibold text-onbrand' : 'text-ink hover:bg-brand-50 hover:text-brand-700',
           )}
         >
@@ -83,23 +85,23 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur">
         <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-5 px-4 sm:px-6">
-          <button onClick={() => setNavOpen((o) => !o)} className="-ml-1.5 rounded-md p-1.5 text-ink hover:bg-brand-50 lg:hidden" aria-label={navOpen ? 'Close menu' : 'Open menu'} aria-expanded={navOpen}>
+          <button onClick={() => setNavOpen((o) => !o)} className="-ml-1.5 rounded-md p-1.5 text-ink hover:bg-brand-50 xl:hidden" aria-label={navOpen ? 'Close menu' : 'Open menu'} aria-expanded={navOpen}>
             {navOpen ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
           <Link href="/dashboard" aria-label="Zarpe, overview">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
             {links(false)}
           </nav>
-          <div className="ml-auto hidden w-72 md:block xl:w-96">
+          <div className="ml-auto hidden min-w-0 max-w-sm flex-1 md:block">
             <GlobalSearch />
           </div>
           <div className="flex-1 md:hidden" />
           <button
             onClick={() => setAskOpen(true)}
             aria-keyshortcuts="a"
-            className="flex h-8 items-center gap-1.5 border border-brand-600 px-2.5 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-700 hover:bg-brand-600 hover:text-onbrand"
+            className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-brand-600 px-2.5 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-700 hover:bg-brand-600 hover:text-onbrand"
           >
             <Sparkles className="h-3.5 w-3.5" /> Ask AI
           </button>
@@ -129,7 +131,7 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
         </div>
         <Ticker />
         {navOpen && (
-          <div className="border-t border-line bg-canvas px-4 pb-4 pt-3 lg:hidden">
+          <div className="border-t border-line bg-canvas px-4 pb-4 pt-3 xl:hidden">
             <div className="md:hidden">
               <GlobalSearch />
             </div>

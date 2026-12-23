@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import type { ParsedUnit } from './importPagos'
-import type { DocKind, Invite, Member, Share, Shipment, Status, Unit, UnitDoc, UnitEvent } from './types'
+import type { DocKind, Invite, Member, Share, Shipment, Status, Unit, UnitDoc, UnitEvent, Activity, PurchaseOrder } from './types'
 
 export type SetStatusResult = { updated: number; matched: number; not_found: string[]; ambiguous: string[] }
 
@@ -39,7 +39,16 @@ export type Api = {
   cancelInvite(id: string): Promise<void>
   removeMember(userId: string): Promise<void>
   renameOrg(name: string): Promise<void>
+  /** Activity log (v5). null when the database doesn't have it yet. */
+  activity(opts?: { entityId?: string; limit?: number }): Promise<Activity[] | null>
+  /** Purchase orders (v5). null when the database doesn't have them yet. */
+  listPOs(): Promise<PurchaseOrder[] | null>
+  savePO(po: Omit<PurchaseOrder, 'id' | 'created_at'> & { id?: string }): Promise<string>
+  deletePO(id: string): Promise<void>
 }
+
+/** A missing v5 table shows up as one of these errors; the app then hides or explains the feature. */
+const missingTable = (msg: string) => /relation .* does not exist|could not find the table|schema cache/i.test(msg)
 
 /** cutoff and free_until arrive with v4-money-deadlines.sql. Leave them out when blank so an older database still accepts the row. */
 function withoutEmptyV4<T extends Partial<ShipmentInput>>(s: T): T {
@@ -51,7 +60,7 @@ function withoutEmptyV4<T extends Partial<ShipmentInput>>(s: T): T {
 
 /** Turns a missing-column error from an older database into a plain message. */
 function explain(msg: string) {
-  return /column .*(costs|sale_price|cutoff|free_until|payments)/i.test(msg) || /(costs|sale_price|cutoff|free_until|payments).*schema cache/i.test(msg)
+  return /column .*(costs|sale_price|cutoff|free_until|payments|purchase_orders|activity|profile)/i.test(msg) || /(costs|sale_price|cutoff|free_until|payments|purchase_orders|activity|profile).*schema cache/i.test(msg)
     ? 'This needs a quick database update (v4) before it can be saved. Ask your Zarpe admin.'
     : msg
 }
@@ -174,6 +183,34 @@ export function supabaseApi(orgId: string): Api {
     },
     async renameOrg(name) {
       must(await sb().from('orgs').update({ name: name.trim() }).eq('id', orgId))
+    },
+    async activity({ entityId, limit = 200 } = {}) {
+      let q = sb().from('activity').select('id,user_id,email,entity,entity_id,label,action,changes,created_at').eq('org_id', orgId)
+      if (entityId) q = q.eq('entity_id', entityId)
+      const r = await q.order('created_at', { ascending: false }).limit(limit)
+      if (r.error) {
+        if (missingTable(r.error.message)) return null
+        throw new Error(r.error.message)
+      }
+      return r.data as Activity[]
+    },
+    async listPOs() {
+      const r = await sb().from('purchase_orders').select('*').eq('org_id', orgId).order('created_at', { ascending: false })
+      if (r.error) {
+        if (missingTable(r.error.message)) return null
+        throw new Error(r.error.message)
+      }
+      return r.data as PurchaseOrder[]
+    },
+    async savePO({ id, ...po }) {
+      if (id) {
+        must(await sb().from('purchase_orders').update(po).eq('id', id))
+        return id
+      }
+      return (must(await sb().from('purchase_orders').insert({ ...po, org_id: orgId }).select('id').single()) as { id: string }).id
+    },
+    async deletePO(id) {
+      must(await sb().from('purchase_orders').delete().eq('id', id))
     },
   }
 }

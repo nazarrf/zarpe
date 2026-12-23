@@ -66,3 +66,32 @@ export type Member = { user_id: string; email: string | null; role: 'owner' | 'm
 export type Invite = { id: string; email: string; role: 'owner' | 'member'; accepted_at: string | null; created_at: string }
 
 export type Org = { id: string; name: string; plan?: string; trial_ends_at?: string }
+
+/** One row of the activity log (v5). changes maps a field to [old, new]. */
+export type Activity = {
+  id: number
+  user_id: string | null
+  email: string | null
+  entity: 'unit' | 'shipment' | 'document' | 'share' | 'invite' | 'purchase_order' | string
+  entity_id: string | null
+  label: string | null
+  action: 'created' | 'changed' | 'deleted'
+  changes: Record<string, [unknown, unknown]> | null
+  created_at: string
+}
+
+export type POStatus = 'draft' | 'sent' | 'confirmed' | 'received' | 'cancelled'
+export type POLine = { description: string; qty: number; price: number; vins: string[] }
+/** Purchase order to a supplier (v5). */
+export type PurchaseOrder = {
+  id: string
+  number: string
+  supplier: string
+  status: POStatus
+  order_date: string
+  pickup_at: string | null
+  terms: string | null
+  notes: string | null
+  lines: POLine[]
+  created_at: string
+}
