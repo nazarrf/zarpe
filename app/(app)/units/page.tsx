@@ -11,7 +11,7 @@ import { download, unitsToCsv } from '@/lib/csv'
 import type { Status, Unit, UnitKind } from '@/lib/types'
 import { Button, Card, Checkbox, Empty, Input, Menu, MenuItem, PageHeader, Select, Spinner, StatusBadge, Tabs, cx } from '@/components/ui'
 
-type View = 'all' | 'active' | 'at_port' | 'shipped' | 'delivered' | 'attention' | 'paperwork'
+type View = 'all' | 'active' | 'at_port' | 'shipped' | 'delivered' | 'attention' | 'paperwork' | 'stock'
 type SortKey = 'vin' | 'client' | 'supplier' | 'purchase_date' | 'status' | 'days'
 const PAGE = 50
 
@@ -64,7 +64,8 @@ function Units() {
     (v === 'shipped' && u.status === 'shipped') ||
     (v === 'delivered' && u.status === 'delivered') ||
     (v === 'attention' && (u.issues.length > 0 || isStale(u))) ||
-    (v === 'paperwork' && flaggedProof(u, data?.docKinds[u.id]).length > 0)
+    (v === 'paperwork' && flaggedProof(u, data?.docKinds[u.id]).length > 0) ||
+    (v === 'stock' && !u.client && u.status !== 'delivered')
 
   const filtered = useMemo(() => {
     const n = q.trim().toUpperCase()
@@ -177,6 +178,7 @@ function Units() {
             { key: 'delivered', label: 'Delivered', count: count('delivered') },
             { key: 'attention', label: 'Needs attention', count: count('attention') },
             { key: 'paperwork', label: 'Missing papers', count: count('paperwork') },
+            { key: 'stock', label: 'In stock (unsold)', count: count('stock') },
           ]}
         />
 

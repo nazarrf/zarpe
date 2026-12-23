@@ -12,6 +12,7 @@ import { KINDS } from '@/lib/labels'
 import { fmtDate } from '@/lib/format'
 import { Button, Field, Input, PageHeader, Select, Spinner, Textarea, cx } from '@/components/ui'
 import type { Unit } from '@/lib/types'
+import { CURRENCIES } from '@/lib/payments'
 
 type Kind = 'proforma' | 'commercial'
 type Lang = 'en' | 'es'
@@ -31,7 +32,7 @@ const T = {
   },
 }
 
-const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 })
+
 
 export default function InvoicePage() {
   return (
@@ -59,6 +60,11 @@ function Invoice() {
   const [number, setNumber] = useState('')
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
   const [prices, setPrices] = useState<Record<string, string>>({})
+  const [cur, setCur] = useState('USD')
+  const [rate, setRate] = useState('')
+  const fx = cur === 'USD' ? 1 : Number(rate) || 0
+  // Prices are entered in USD; the paper shows them in the chosen currency.
+  const money = (n: number) => `${cur === 'USD' ? '$' : cur + ' '}${(n * fx).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
   useEffect(() => {
     const p = loadProfile(org.id, org.name)
@@ -121,6 +127,10 @@ function Invoice() {
           <Field label="Bank details" className="md:col-span-2"><Textarea rows={2} value={profile.bank} onChange={(e) => set('bank', e.target.value)} /></Field>
           <Field label="Payment terms"><Textarea rows={2} value={profile.terms} onChange={(e) => set('terms', e.target.value)} placeholder="50% deposit, balance before release of BL" /></Field>
           <Field label="Incoterm"><Input value={incoterm} onChange={(e) => setIncoterm(e.target.value)} /></Field>
+          <Field label="Currency on the invoice">
+            <Select value={cur} onChange={(e) => setCur(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</Select>
+          </Field>
+          {cur !== 'USD' && <Field label={`1 USD = ? ${cur}`}><Input value={rate} onChange={(e) => setRate(e.target.value)} className="font-mono" placeholder="Rate" /></Field>}
         </div>
         <p className="mb-3 text-sm text-muted">Your company details are remembered for next time. Prices start from each unit&apos;s sale price; edit them on the invoice below.</p>
       </div>
@@ -192,7 +202,7 @@ function Invoice() {
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={5} className="pt-3 text-right font-semibold uppercase">{t.total} USD</td>
+              <td colSpan={5} className="pt-3 text-right font-semibold uppercase">{t.total} {cur}</td>
               <td className="pt-3 text-right font-mono text-[15px] font-bold">{money(total)}</td>
             </tr>
           </tfoot>

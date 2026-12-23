@@ -57,6 +57,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 /** Joins any company that invited this email, then loads the company (or asks to create one). */
 function OrgGate({ userId, email, children }: { userId: string; email: string; children: ReactNode }) {
   const [org, setOrg] = useState<Org | null | undefined>(undefined)
+  const [orgs, setOrgs] = useState<Org[]>([])
   const [name, setName] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -64,9 +65,25 @@ function OrgGate({ userId, email, children }: { userId: string; email: string; c
   async function load() {
     const sb = supabase()
     await sb.rpc('accept_invites')
-    const { data, error } = await sb.from('orgs').select('id,name,plan,trial_ends_at').order('created_at').limit(1)
+    const { data, error } = await sb.from('orgs').select('id,name,plan,trial_ends_at').order('created_at')
     if (error) setErr(error.message)
-    setOrg(data?.[0] ?? null)
+    const list = (data ?? []) as Org[]
+    setOrgs(list)
+    // Someone in more than one company lands on the one they used last.
+    const last = typeof window !== 'undefined' ? localStorage.getItem(`zarpe.org.${userId}`) : null
+    setOrg(list.find((o) => o.id === last) ?? list[0] ?? null)
+  }
+  function switchOrg(id: string) {
+    localStorage.setItem(`zarpe.org.${userId}`, id)
+    setOrg(orgs.find((o) => o.id === id) ?? null)
+  }
+  async function newCompany() {
+    const n = window.prompt('Name of the new company')?.trim()
+    if (!n) return
+    const { data, error } = await supabase().rpc('create_org', { p_name: n })
+    if (error) return window.alert(error.message)
+    if (typeof data === 'string') localStorage.setItem(`zarpe.org.${userId}`, data)
+    await load()
   }
   useEffect(() => {
     load()
@@ -86,8 +103,8 @@ function OrgGate({ userId, email, children }: { userId: string; email: string; c
   if (org === undefined) return <Spinner />
   if (org && api)
     return (
-      <StoreProvider org={org} me={{ id: userId, email }} api={api}>
-        <AppShell onSignOut={() => supabase().auth.signOut()}>
+      <StoreProvider key={org.id} org={org} me={{ id: userId, email }} api={api}>
+        <AppShell onSignOut={() => supabase().auth.signOut()} companies={{ list: orgs, onSwitch: switchOrg, onCreate: newCompany }}>
           <PlanGate>{children}</PlanGate>
         </AppShell>
       </StoreProvider>

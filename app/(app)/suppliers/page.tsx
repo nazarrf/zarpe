@@ -3,11 +3,11 @@
 import { useMemo, useState } from 'react'
 import { Banknote, ChevronRight, Factory } from 'lucide-react'
 import { useStore } from '@/lib/store'
-import { allocate, balance, bySupplier, owed, paid, type SupplierRow } from '@/lib/payments'
+import { CURRENCIES, allocate, balance, bySupplier, owed, paid, toUsd, type SupplierRow } from '@/lib/payments'
 import { fmtDate, num, usd } from '@/lib/format'
 import { pct } from '@/lib/money'
 import { PartnerLinks } from '@/components/PartnerLinks'
-import { Button, Card, Empty, Field, Input, Modal, PageHeader, Spinner, StatusBadge, cx } from '@/components/ui'
+import { Button, Card, Empty, Field, Input, Modal, PageHeader, Select, Spinner, StatusBadge, cx } from '@/components/ui'
 
 export default function SuppliersPage() {
   const { data } = useStore()
@@ -130,14 +130,17 @@ function PayModal({ row, onClose }: { row: SupplierRow; onClose: () => void }) {
   const [amount, setAmount] = useState(String(row.balance))
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
   const [ref, setRef] = useState('')
-  const n = Number(amount.replace(/[$,\s]/g, '')) || 0
+  const [cur, setCur] = useState('USD')
+  const [rate, setRate] = useState('')
+  const typed = Number(amount.replace(/[$,\s]/g, '')) || 0
+  const n = cur === 'USD' ? typed : Number(rate) ? toUsd(typed, cur, Number(rate)) : 0
   const plan = useMemo(() => allocate(row.units, n), [row.units, n])
   const applied = plan.reduce((a, p) => a + p.amount, 0)
   const extra = Math.round((n - applied) * 100) / 100
 
   async function save() {
     const ok = await run(async () => {
-      for (const { unit, amount } of plan) await api.updateUnit(unit.id, { payments: [...(unit.payments ?? []), { date, amount, ref: ref.trim() || null }] })
+      for (const { unit, amount } of plan) await api.updateUnit(unit.id, { payments: [...(unit.payments ?? []), { date, amount, ref: ref.trim() || null, ...(cur === 'USD' ? {} : { currency: cur, rate: Number(rate), orig: Math.round(amount * Number(rate) * 100) / 100 }) }] })
       return plan.length
     }, (k) => `Payment of ${usd(applied)} to ${row.name} recorded on ${k} unit${k === 1 ? '' : 's'}`)
     if (ok !== undefined) onClose()
@@ -157,10 +160,17 @@ function PayModal({ row, onClose }: { row: SupplierRow; onClose: () => void }) {
       }
     >
       <div className="grid grid-cols-3 gap-3">
-        <Field label="Amount (USD)"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="font-mono" /></Field>
+        <Field label="Amount"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="font-mono" /></Field>
+        <Field label="Currency">
+          <Select value={cur} onChange={(e) => setCur(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</Select>
+        </Field>
+        {cur !== 'USD' ? (
+          <Field label={`1 USD = ? ${cur}`}><Input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="Rate" className="font-mono" /></Field>
+        ) : <div />}
         <Field label="Date"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-        <Field label="Reference"><Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Wire, check #" /></Field>
+        <Field label="Reference" className="col-span-2"><Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Wire, check #" /></Field>
       </div>
+      {cur !== 'USD' && <p className="mt-2 font-mono text-xs text-muted">= {usd(n)} USD</p>}
       <div className="mt-4 border border-line">
         <div className="border-b border-line px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted">Goes to {plan.length} unit{plan.length === 1 ? '' : 's'}</div>
         <div className="scroll-thin max-h-60 overflow-y-auto">

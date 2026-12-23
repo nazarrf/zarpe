@@ -9,7 +9,7 @@ import { displayVin } from '@/lib/format'
 import { deadlines } from '@/lib/deadlines'
 import { flaggedProof } from '@/lib/proof'
 import { rollup, pct } from '@/lib/money'
-import { bySupplier } from '@/lib/payments'
+import { byClient, bySupplier } from '@/lib/payments'
 import { Logo } from './AuthScreen'
 import { Avatar, Menu, cx } from './ui'
 import { UnitDrawer } from './UnitDrawer'
@@ -32,7 +32,9 @@ const NAV = [
   { href: '/settings', label: 'Settings', key: '9' },
 ]
 
-export function AppShell({ children, onSignOut }: { children: ReactNode; onSignOut: () => void }) {
+type Companies = { list: { id: string; name: string }[]; onSwitch: (id: string) => void; onCreate: () => void }
+
+export function AppShell({ children, onSignOut, companies }: { children: ReactNode; onSignOut: () => void; companies?: Companies }) {
   const { org, me, data, modal, toasts, unitId, shipmentId } = useStore()
   const path = usePathname()
   const router = useRouter()
@@ -120,6 +122,20 @@ export function AppShell({ children, onSignOut }: { children: ReactNode; onSignO
                   <div className="truncate text-sm font-bold text-ink">{org.name}</div>
                   <div className="truncate text-xs text-muted">{me.email}</div>
                 </div>
+                {companies && (
+                  <div className="border-t border-line py-1">
+                    <div className="px-2 pb-1 pt-1.5 font-mono text-[10.5px] uppercase tracking-wider text-muted">Companies</div>
+                    {companies.list.map((c) => (
+                      <button key={c.id} onClick={() => companies.onSwitch(c.id)} className={cx('flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-brand-50', c.id === org.id ? 'text-brand-700' : 'text-ink')}>
+                        <span className="w-3 font-mono">{c.id === org.id ? '›' : ''}</span>
+                        <span className="truncate">{c.name}</span>
+                      </button>
+                    ))}
+                    <button onClick={companies.onCreate} className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm text-muted hover:bg-brand-50 hover:text-ink">
+                      <span className="w-3 font-mono">+</span> New company
+                    </button>
+                  </div>
+                )}
                 <Link href="/billing" className="flex w-full items-center gap-2 rounded-md border-t border-line px-2 py-2 text-sm text-ink hover:bg-brand-50">
                   <CreditCard className="h-4 w-4" /> Plan and billing
                 </Link>
@@ -263,6 +279,7 @@ function Ticker() {
     const dl = deadlines(data.shipments)
     const m = rollup(data.units)
     const owedSup = bySupplier(data.units).reduce((a, r) => a + r.balance, 0)
+    const owedBy = [...byClient(data.units).values()].reduce((a, r) => a + r.due, 0)
     return [
       { k: 'UNITS', v: data.units.length },
       { k: 'AT PORT', v: by('at_port') },
@@ -271,6 +288,7 @@ function Ticker() {
       { k: 'ON HOLD', v: by('on_hold'), tone: by('on_hold') ? 'bad' : undefined },
       { k: 'MISSING PAPERS', v: papers, tone: papers ? 'bad' : 'good' },
       { k: 'DEADLINES 7D', v: dl.length, tone: dl.some((d) => d.urgent) ? 'bad' : dl.length ? 'warn' : 'good' },
+      ...(owedBy ? [{ k: 'CLIENTS OWE', v: `$${Math.round(owedBy / 1000).toLocaleString('en-US')}K` }] : []),
       ...(owedSup ? [{ k: 'OWED SUPPLIERS', v: `$${Math.round(owedSup / 1000).toLocaleString('en-US')}K` }] : []),
       ...(m.priced ? [{ k: 'MARGIN', v: `${pct(m.margin, m.sale)}%`, tone: m.margin >= 0 ? 'good' : 'bad' }] : []),
     ] as { k: string; v: number | string; tone?: 'good' | 'bad' | 'warn' }[]

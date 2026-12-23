@@ -33,6 +33,8 @@ export type Unit = {
   sale_price?: number | null
   /** Payments to the supplier for this unit (v4). */
   payments?: Payment[] | null
+  /** Payments received from the client for this unit (v4). */
+  received?: Payment[] | null
 }
 
 export type Shipment = {
