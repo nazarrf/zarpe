@@ -118,3 +118,26 @@ th {
     animation: none;
   }
 }
+
+/* Printing an invoice: only the paper, on white. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  header,
+  .print\:hidden {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  @page {
+    margin: 14mm;
+  }
+}
+.invoice-table th {
+  font-family: inherit;
+  font-size: 10.5px !important;
+}

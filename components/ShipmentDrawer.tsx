@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Anchor, Plus, Trash2, X } from 'lucide-react'
+import { Anchor, FileText, Plus, Trash2, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useStore } from '@/lib/store'
 import { KINDS, SHIPMENT_STATUSES, shipmentInfo } from '@/lib/labels'
 import { daysUntil, displayVin, fmtDate, usd } from '@/lib/format'
@@ -16,6 +17,7 @@ type Tab = 'units' | 'details'
 
 export function ShipmentDrawer({ shipmentId }: { shipmentId: string }) {
   const { shipmentsById, data, openShipment, openUnit, api, run, setShipmentStatus, clients } = useStore()
+  const router = useRouter()
   const s = shipmentsById.get(shipmentId)
   const [tab, setTab] = useState<Tab>('units')
   const [form, setForm] = useState<ShipmentInput | null>(null)
@@ -51,6 +53,11 @@ export function ShipmentDrawer({ shipmentId }: { shipmentId: string }) {
   return (
     <Drawer
       onClose={() => openShipment(null)}
+      actions={
+        <Button size="sm" icon={<FileText className="h-4 w-4" />} onClick={() => (openShipment(null), router.push(`/invoice?shipment=${s.id}`))}>
+          Invoice
+        </Button>
+      }
       title={s.ref}
       subtitle={
         <span className="flex flex-wrap items-center gap-2">

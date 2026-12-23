@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, ScanLine, Search, Ship, Upload, X, ListChecks, Container, AlertTriangle, FileWarning } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, ScanLine, Search, Ship, Upload, X, ListChecks, Container, AlertTriangle, FileWarning, FileText } from 'lucide-react'
 import { flaggedProof } from '@/lib/proof'
 import { useStore } from '@/lib/store'
 import { FLOW, ISSUES, KINDS, STATUSES, statusInfo } from '@/lib/labels'
@@ -363,6 +363,9 @@ function Units() {
                 </>
               )}
             </Menu>
+            <Button size="sm" icon={<FileText className="h-4 w-4" />} onClick={() => router.push(`/invoice?units=${[...selected].join(',')}`)}>
+              Invoice
+            </Button>
             <Button size="sm" icon={<Download className="h-4 w-4" />} onClick={() => download('units-selected.csv', unitsToCsv(all.filter((u) => selected.has(u.id)), data.shipments))}>
               Export
             </Button>
