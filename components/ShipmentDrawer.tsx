@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react'
 import { Anchor, Plus, Trash2, X } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { KINDS, SHIPMENT_STATUSES, shipmentInfo } from '@/lib/labels'
-import { daysUntil, displayVin, fmtDate } from '@/lib/format'
+import { daysUntil, displayVin, fmtDate, usd } from '@/lib/format'
+import { deadlines } from '@/lib/deadlines'
+import { rollup } from '@/lib/money'
 import type { ShipmentInput } from '@/lib/api'
 import type { ShipmentStatus } from '@/lib/types'
 import { Button, Drawer, ShipmentBadge, StatusBadge, Tabs, Textarea, cx } from './ui'
@@ -42,6 +44,8 @@ export function ShipmentDrawer({ shipmentId }: { shipmentId: string }) {
   }
 
   const eta = s.eta ? daysUntil(s.eta) : null
+  const warn = deadlines([s])
+  const money = rollup(units)
   const current = SHIPMENT_STATUSES.findIndex((x) => x.key === s.status)
 
   return (
@@ -74,7 +78,13 @@ export function ShipmentDrawer({ shipmentId }: { shipmentId: string }) {
           <Stat label="Vessel" value={s.vessel ?? '—'} />
           <Stat label="ETD" value={fmtDate(s.etd, 'MMM d, yyyy')} />
           <Stat label="ETA" value={s.eta ? `${fmtDate(s.eta, 'MMM d')}${eta !== null && eta >= 0 && s.status !== 'arrived' ? ` · ${eta}d` : ''}` : '—'} />
+          <Stat label="Cut-off" value={s.cutoff ? fmtDate(s.cutoff, 'MMM d, yyyy') : '—'} />
+          <Stat label="Free time ends" value={s.free_until ? fmtDate(s.free_until, 'MMM d, yyyy') : '—'} />
+          <Stat label="Margin" value={money.priced ? `${usd(money.margin)} on ${money.priced}` : '—'} />
         </div>
+        {warn.map((w) => (
+          <p key={w.kind} className={cx('mt-3 rounded-lg px-3 py-2 text-sm font-medium', w.urgent ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800')}>{w.text}</p>
+        ))}
       </div>
 
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[{ key: 'units', label: 'Units', count: units.length }, { key: 'details', label: 'Details' }]} />

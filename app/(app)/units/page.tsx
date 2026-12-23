@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, ScanLine, Search, Ship, Upload, X, ListChecks, Container, AlertTriangle } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, ScanLine, Search, Ship, Upload, X, ListChecks, Container, AlertTriangle, FileWarning } from 'lucide-react'
+import { flaggedProof } from '@/lib/proof'
 import { useStore } from '@/lib/store'
 import { FLOW, ISSUES, KINDS, STATUSES, statusInfo } from '@/lib/labels'
 import { daysInStatus, displayVin, fmtDate, isStale, num } from '@/lib/format'
@@ -10,7 +11,7 @@ import { download, unitsToCsv } from '@/lib/csv'
 import type { Status, Unit, UnitKind } from '@/lib/types'
 import { Button, Card, Checkbox, Empty, Input, Menu, MenuItem, PageHeader, Select, Spinner, StatusBadge, Tabs, cx } from '@/components/ui'
 
-type View = 'all' | 'active' | 'at_port' | 'shipped' | 'delivered' | 'attention'
+type View = 'all' | 'active' | 'at_port' | 'shipped' | 'delivered' | 'attention' | 'paperwork'
 type SortKey = 'vin' | 'client' | 'supplier' | 'purchase_date' | 'status' | 'days'
 const PAGE = 50
 
@@ -62,7 +63,8 @@ function Units() {
     (v === 'at_port' && u.status === 'at_port') ||
     (v === 'shipped' && u.status === 'shipped') ||
     (v === 'delivered' && u.status === 'delivered') ||
-    (v === 'attention' && (u.issues.length > 0 || isStale(u)))
+    (v === 'attention' && (u.issues.length > 0 || isStale(u))) ||
+    (v === 'paperwork' && flaggedProof(u, data?.docKinds[u.id]).length > 0)
 
   const filtered = useMemo(() => {
     const n = q.trim().toUpperCase()
@@ -174,6 +176,7 @@ function Units() {
             { key: 'shipped', label: 'Shipped', count: count('shipped') },
             { key: 'delivered', label: 'Delivered', count: count('delivered') },
             { key: 'attention', label: 'Needs attention', count: count('attention') },
+            { key: 'paperwork', label: 'Missing papers', count: count('paperwork') },
           ]}
         />
 
@@ -265,6 +268,14 @@ function Units() {
                         <td className="whitespace-nowrap px-3 py-2.5">
                           <div className="flex items-center gap-2">
                             <span className={cx('font-vin font-semibold', u.id_kind === 'none' ? 'text-muted' : 'text-ink')}>{displayVin(u)}</span>
+                            {(() => {
+                              const miss = flaggedProof(u, data?.docKinds[u.id])
+                              return miss.length > 0 ? (
+                                <span title={`Missing: ${miss.map((m) => m.en).join(', ')}`} className="inline-flex">
+                                  <FileWarning className="h-3.5 w-3.5 text-route" />
+                                </span>
+                              ) : null
+                            })()}
                             {u.issues.length > 0 && (
                               <span title={u.issues.map((i) => ISSUES[i]).join(' · ')} className="inline-flex">
                                 <AlertTriangle className={cx('h-3.5 w-3.5', u.issues.some((i) => i.startsWith('vin') || i === 'missing_vin') ? 'text-rose-500' : 'text-amber-500')} />

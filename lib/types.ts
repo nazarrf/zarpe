@@ -1,3 +1,5 @@
+import type { UnitCosts } from './money'
+
 export type Status = 'purchased' | 'pickup' | 'in_transit' | 'at_port' | 'shipped' | 'delivered' | 'on_hold'
 export type UnitKind = 'reefer' | 'dry_van' | 'trailer' | 'rv' | 'truck' | 'reefer_unit' | 'genset' | 'other'
 export type Issue = 'vin_check' | 'vin_length' | 'missing_vin' | 'duplicate' | 'date' | 'count_mismatch'
@@ -25,6 +27,9 @@ export type Unit = {
   source_row: number | null
   shipment_id: string | null
   created_at: string
+  /** Added in supabase/v4-money-deadlines.sql; missing on older databases. */
+  costs?: UnitCosts | null
+  sale_price?: number | null
 }
 
 export type Shipment = {
@@ -38,6 +43,10 @@ export type Shipment = {
   dest_port: string | null
   etd: string | null
   eta: string | null
+  /** Last day to deliver cargo to the terminal (v4). */
+  cutoff?: string | null
+  /** Free time at the destination ends; storage and demurrage start after this (v4). */
+  free_until?: string | null
   status: ShipmentStatus
   notes: string | null
   created_at: string

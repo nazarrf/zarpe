@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { Check, Copy, FileText, Image as ImageIcon, Trash2, UploadCloud, ChevronDown, Ship, ExternalLink } from 'lucide-react'
+import { Check, Copy, FileText, Image as ImageIcon, Trash2, UploadCloud, ChevronDown, Ship, ExternalLink, CircleAlert, CircleCheck, Circle } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { DOC_KINDS, FLOW, ISSUES, KINDS, STATUSES, statusInfo } from '@/lib/labels'
 import { daysInStatus, displayVin, fmtDate, usd } from '@/lib/format'
 import { isVinShaped, normId, vinCheckDigitOk } from '@/lib/vin'
+import { COST_LINES, line, totals, type CostKey, type UnitCosts } from '@/lib/money'
+import { proofFor } from '@/lib/proof'
 import type { DocKind, Issue, Status, UnitDoc, UnitEvent } from '@/lib/types'
 import { Button, Callout, Drawer, Input, Menu, MenuItem, Select, StatusBadge, Tabs, Textarea, cx } from './ui'
 
-type Tab = 'overview' | 'history' | 'docs'
+type Tab = 'overview' | 'money' | 'history' | 'docs'
 
 export function UnitDrawer({ unitId }: { unitId: string }) {
   const { unitsById, openUnit } = useStore()
@@ -52,12 +54,14 @@ export function UnitDrawer({ unitId }: { unitId: string }) {
         onChange={setTab}
         tabs={[
           { key: 'overview', label: 'Overview' },
+          { key: 'money', label: 'Cost & margin' },
           { key: 'history', label: 'History' },
           { key: 'docs', label: 'Documents' },
         ]}
       />
       <div className="p-5">
-        {tab === 'overview' && <Overview unitId={unitId} />}
+        {tab === 'overview' && <Overview unitId={unitId} onDocs={() => setTab('docs')} />}
+        {tab === 'money' && <Money unitId={unitId} />}
         {tab === 'history' && <History unitId={unitId} />}
         {tab === 'docs' && <Docs unitId={unitId} />}
       </div>
@@ -65,7 +69,7 @@ export function UnitDrawer({ unitId }: { unitId: string }) {
   )
 }
 
-function Overview({ unitId }: { unitId: string }) {
+function Overview({ unitId, onDocs }: { unitId: string; onDocs?: () => void }) {
   const { unitsById, shipmentsById, data, api, run, openShipment } = useStore()
   const u = unitsById.get(unitId)!
   const [note, setNote] = useState('')
@@ -92,6 +96,7 @@ function Overview({ unitId }: { unitId: string }) {
     ['Supplier', u.supplier],
     ['Purchased', fmtDate(u.purchase_date)],
     ['Cost (approx.)', u.cost !== null ? usd(u.cost) : null],
+    ['Margin', (() => { const t = totals(u); return t.margin === null ? null : <span className={t.margin < 0 ? 'text-rose-700' : 'text-emerald-700'}>{usd(t.margin)}{t.complete ? '' : ' (estimate)'}</span> })()],
     ['Port of loading', u.port],
     ['Forwarder', u.forwarder],
     ['Invoice', u.invoice],
@@ -174,6 +179,8 @@ function Overview({ unitId }: { unitId: string }) {
           )}
         </Callout>
       )}
+
+      <Paperwork unitId={unitId} onDocs={onDocs} />
 
       {/* Shipment */}
       <div>
@@ -267,7 +274,7 @@ function History({ unitId }: { unitId: string }) {
 }
 
 function Docs({ unitId }: { unitId: string }) {
-  const { api, toast } = useStore()
+  const { api, toast, reload } = useStore()
   const [docs, setDocs] = useState<UnitDoc[] | null>(null)
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
   const [kind, setKind] = useState<DocKind>('photo')
@@ -297,6 +304,7 @@ function Docs({ unitId }: { unitId: string }) {
       }
       toast(`${Array.from(files).length} file${Array.from(files).length === 1 ? '' : 's'} uploaded`)
       await load()
+      await reload()
     } catch (e) {
       toast((e as Error).message, 'error')
     }
@@ -369,6 +377,7 @@ function Docs({ unitId }: { unitId: string }) {
                   try {
                     await api.deleteDoc(d)
                     await load()
+                    await reload()
                   } catch (e) {
                     toast((e as Error).message, 'error')
                   }
@@ -382,6 +391,133 @@ function Docs({ unitId }: { unitId: string }) {
           ))}
         </ul>
       )}
+    </div>
+  )
+}
+
+/** The papers this unit's status calls for, ticked off from its documents. */
+function Paperwork({ unitId, onDocs }: { unitId: string; onDocs?: () => void }) {
+  const { unitsById, data } = useStore()
+  const u = unitsById.get(unitId)!
+  const items = proofFor(u, data?.docKinds[unitId])
+  return (
+    <div>
+      <h3 className="mb-2 text-[13px] font-semibold text-ink">Paperwork</h3>
+      <ul className="divide-y divide-line rounded-xl border border-line">
+        {items.map((p) => (
+          <li key={p.kind} className="flex items-start gap-3 px-3 py-2.5">
+            {p.have ? (
+              <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            ) : p.needed ? (
+              <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            ) : (
+              <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-ink">
+                {p.en}{' '}
+                <span className={cx('text-xs', p.have ? 'text-emerald-700' : p.needed ? 'font-semibold text-rose-700' : 'text-muted')}>
+                  {p.have ? 'on file' : p.needed ? 'missing' : 'not needed yet'}
+                </span>
+              </p>
+              {!p.have && p.needed && <p className="mt-0.5 text-xs text-muted">{p.why}</p>}
+            </div>
+            {!p.have && onDocs && (
+              <button onClick={onDocs} className="shrink-0 text-xs font-semibold text-brand-700 hover:underline">
+                Upload
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Estimate and actual per cost line, sale price, and the margin that falls out. */
+function Money({ unitId }: { unitId: string }) {
+  const { unitsById, api, run } = useStore()
+  const u = unitsById.get(unitId)!
+  const t = totals(u)
+
+  function saveLine(k: CostKey, field: 'est' | 'act', raw: string) {
+    const v = raw.trim() === '' ? null : Number(raw.replace(/[^0-9.-]/g, ''))
+    if (v !== null && Number.isNaN(v)) return
+    const cur = line(u, k)
+    if ((cur[field] ?? null) === v) return
+    const costs: UnitCosts = { ...(u.costs ?? {}), [k]: { ...(u.costs?.[k] ?? {}), [field]: v } }
+    run(() => api.updateUnit(u.id, { costs }), 'Cost saved')
+  }
+  function saveSale(raw: string) {
+    const v = raw.trim() === '' ? null : Number(raw.replace(/[^0-9.-]/g, ''))
+    if (v !== null && Number.isNaN(v)) return
+    if ((u.sale_price ?? null) === v) return
+    run(() => api.updateUnit(u.id, { sale_price: v }), 'Sale price saved')
+  }
+  const money = (x: number | null) => (x === null ? '' : String(x))
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-3 gap-3">
+        <Figure label="Sold for" value={t.sale === null ? '—' : usd(t.sale)} />
+        <Figure label={t.complete ? 'Total cost' : 'Cost so far'} value={t.hasAny ? usd(t.best) : '—'} />
+        <Figure
+          label="Margin"
+          value={t.margin === null ? '—' : usd(t.margin)}
+          tone={t.margin === null ? undefined : t.margin < 0 ? 'bad' : 'good'}
+          note={t.margin !== null && t.sale ? `${Math.round((t.margin / t.sale) * 100)}%${t.complete ? '' : ', with estimates'}` : undefined}
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-[13px] font-semibold text-ink" htmlFor={`sale-${u.id}`}>Sale price to the client</label>
+        <Input id={`sale-${u.id}`} inputMode="decimal" key={`sale-${u.sale_price ?? ''}`} defaultValue={money(u.sale_price ?? null)} placeholder="$" onBlur={(e) => saveSale(e.target.value)} />
+      </div>
+
+      <div>
+        <div className="mb-2 grid grid-cols-[1fr_7rem_7rem] gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <span>Cost</span>
+          <span>Estimate</span>
+          <span>Actual</span>
+        </div>
+        <div className="space-y-2">
+          {COST_LINES.map((c) => {
+            const l = line(u, c.key)
+            const off = l.est !== null && l.act !== null && l.act > l.est
+            return (
+              <div key={c.key} className="grid grid-cols-[1fr_7rem_7rem] items-center gap-2">
+                <span className="text-sm text-ink">{c.en}</span>
+                <Input inputMode="decimal" aria-label={`${c.en} estimate`} key={`e-${c.key}-${l.est ?? ''}`} defaultValue={money(l.est)} placeholder="—" onBlur={(e) => saveLine(c.key, 'est', e.target.value)} />
+                <Input
+                  inputMode="decimal"
+                  aria-label={`${c.en} actual`}
+                  key={`a-${c.key}-${l.act ?? ''}`}
+                  defaultValue={money(l.act)}
+                  placeholder="—"
+                  className={off ? 'border-rose-200 text-rose-700' : undefined}
+                  onBlur={(e) => saveLine(c.key, 'act', e.target.value)}
+                />
+              </div>
+            )
+          })}
+          <div className="grid grid-cols-[1fr_7rem_7rem] gap-2 border-t border-line pt-2 text-sm font-semibold text-ink">
+            <span>Total</span>
+            <span className="px-3 tabular">{t.est ? usd(t.est) : '—'}</span>
+            <span className={cx('px-3 tabular', t.act > t.est && t.est > 0 && 'text-rose-700')}>{t.act ? usd(t.act) : '—'}</span>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-muted">Put in an estimate when you buy, and the actual when the invoice comes. Red means it came in over the estimate. Only your team sees these numbers.</p>
+      </div>
+    </div>
+  )
+}
+
+function Figure({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: 'good' | 'bad' }) {
+  return (
+    <div className="rounded-xl border border-line p-3">
+      <p className="text-xs text-muted">{label}</p>
+      <p className={cx('mt-1 font-serif text-[24px] italic leading-none', tone === 'bad' ? 'text-rose-700' : tone === 'good' ? 'text-emerald-700' : 'text-ink')}>{value}</p>
+      {note && <p className="mt-1 text-[11px] text-muted">{note}</p>}
     </div>
   )
 }

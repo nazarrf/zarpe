@@ -7,6 +7,7 @@ const id = (p: string) => `${p}${Date.now().toString(36)}${(n++).toString(36)}`
 
 export function demoApi(seed: Snapshot & { events?: UnitEvent[] }): Api {
   const s: Snapshot = structuredClone(seed)
+  s.docKinds ??= {}
   const events: UnitEvent[] = structuredClone(seed.events ?? seed.recent)
   const docs: (UnitDoc & { url: string })[] = []
   const log = (u: Unit, note: string | null) => {
@@ -81,12 +82,15 @@ export function demoApi(seed: Snapshot & { events?: UnitEvent[] }): Api {
     },
     async uploadDoc(uid, file, kind) {
       docs.unshift({ id: id('d'), unit_id: uid, kind, name: file.name, path: file.name, size: file.size, created_at: new Date().toISOString(), url: URL.createObjectURL(file) })
+      ;(s.docKinds[uid] ??= []).push(kind)
     },
     async docUrl(path) {
       return docs.find((d) => d.path === path)?.url ?? '#'
     },
     async deleteDoc(doc) {
       docs.splice(docs.findIndex((d) => d.id === doc.id), 1)
+      const k = s.docKinds[doc.unit_id] ?? []
+      k.splice(k.indexOf(doc.kind), 1)
     },
     async createShare(client) {
       const ex = s.shares.find((x) => x.client === client)

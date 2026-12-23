@@ -4,7 +4,7 @@ import type { DocKind, Invite, Member, Share, Shipment, Status, Unit, UnitDoc, U
 
 export type SetStatusResult = { updated: number; matched: number; not_found: string[]; ambiguous: string[] }
 
-export type ShipmentInput = Pick<Shipment, 'ref' | 'client' | 'carrier' | 'vessel' | 'origin_port' | 'dest_port' | 'etd' | 'eta' | 'status' | 'notes'>
+export type ShipmentInput = Pick<Shipment, 'ref' | 'client' | 'carrier' | 'vessel' | 'origin_port' | 'dest_port' | 'etd' | 'eta' | 'cutoff' | 'free_until' | 'status' | 'notes'>
 
 export type Snapshot = {
   units: Unit[]
@@ -14,6 +14,7 @@ export type Snapshot = {
   invites: Invite[]
   recent: UnitEvent[] // latest status changes, newest first
   shippedAt: Record<string, string> // unit id → first time it was marked shipped
+  docKinds: Record<string, DocKind[]> // unit id → kinds of documents on file
 }
 
 /** Everything the app can do. A demo implementation backs the screenshots and tests. */
@@ -40,8 +41,23 @@ export type Api = {
   renameOrg(name: string): Promise<void>
 }
 
+/** cutoff and free_until arrive with v4-money-deadlines.sql. Leave them out when blank so an older database still accepts the row. */
+function withoutEmptyV4<T extends Partial<ShipmentInput>>(s: T): T {
+  const out = { ...s }
+  if (!out.cutoff) delete out.cutoff
+  if (!out.free_until) delete out.free_until
+  return out
+}
+
+/** Turns a missing-column error from an older database into a plain message. */
+function explain(msg: string) {
+  return /column .*(costs|sale_price|cutoff|free_until)/i.test(msg) || /(costs|sale_price|cutoff|free_until).*schema cache/i.test(msg)
+    ? 'This needs a quick database update (v4) before it can be saved. Ask your Zarpe admin.'
+    : msg
+}
+
 const must = <T,>(r: { data: T; error: { message: string } | null }) => {
-  if (r.error) throw new Error(r.error.message)
+  if (r.error) throw new Error(explain(r.error.message))
   return r.data
 }
 
@@ -62,7 +78,7 @@ export function supabaseApi(orgId: string): Api {
   const sb = () => supabase()
   return {
     async load() {
-      const [units, shipments, shares, members, invites, recent, shipped] = await Promise.all([
+      const [units, shipments, shares, members, invites, recent, shipped, docs] = await Promise.all([
         pageAll<Unit>((a, b) => sb().from('units').select('*').eq('org_id', orgId).order('purchase_date', { ascending: false, nullsFirst: false }).order('vin').range(a, b)),
         pageAll<Shipment>((a, b) => sb().from('shipments').select('*').eq('org_id', orgId).order('created_at', { ascending: false }).range(a, b)),
         sb().from('shares').select('*').eq('org_id', orgId).order('client').then(must),
@@ -70,17 +86,21 @@ export function supabaseApi(orgId: string): Api {
         sb().from('org_invites').select('id,email,role,accepted_at,created_at').eq('org_id', orgId).is('accepted_at', null).order('created_at').then(must),
         sb().from('unit_events').select('id,unit_id,status,note,user_id,created_at').eq('org_id', orgId).order('created_at', { ascending: false }).limit(40).then(must),
         pageAll<{ unit_id: string; created_at: string }>((a, b) => sb().from('unit_events').select('unit_id,created_at').eq('org_id', orgId).eq('status', 'shipped').order('created_at').range(a, b)),
+        pageAll<{ unit_id: string; kind: DocKind }>((a, b) => sb().from('unit_docs').select('unit_id,kind').eq('org_id', orgId).range(a, b)),
       ])
       const shippedAt: Record<string, string> = {}
       for (const e of shipped) shippedAt[e.unit_id] ??= e.created_at
+      const docKinds: Record<string, DocKind[]> = {}
+      for (const d of docs) (docKinds[d.unit_id] ??= []).push(d.kind)
       return {
-        units: units.map((u) => ({ ...u, cost: u.cost === null ? null : Number(u.cost) })),
+        units: units.map((u) => ({ ...u, cost: u.cost === null ? null : Number(u.cost), sale_price: u.sale_price == null ? null : Number(u.sale_price) })),
         shipments,
         shares: shares as Share[],
         members: members as Member[],
         invites: invites as Invite[],
         recent: recent as UnitEvent[],
         shippedAt,
+        docKinds,
       }
     },
     async setStatus(status, note, { ids, vins }) {
@@ -106,12 +126,12 @@ export function supabaseApi(orgId: string): Api {
       return must(await sb().from('unit_events').select('id,unit_id,status,note,user_id,created_at').eq('unit_id', unitId).order('created_at', { ascending: false })) as UnitEvent[]
     },
     async createShipment(s, unitIds) {
-      const row = must(await sb().from('shipments').insert({ ...s, org_id: orgId }).select('id').single()) as { id: string }
+      const row = must(await sb().from('shipments').insert({ ...withoutEmptyV4(s), org_id: orgId }).select('id').single()) as { id: string }
       if (unitIds.length) await this.setUnitsShipment(unitIds, row.id)
       return row.id
     },
     async updateShipment(id, patch) {
-      must(await sb().from('shipments').update(patch).eq('id', id))
+      must(await sb().from('shipments').update(withoutEmptyV4(patch)).eq('id', id))
     },
     async setUnitsShipment(unitIds, shipmentId) {
       for (const c of chunks(unitIds, 200)) must(await sb().from('units').update({ shipment_id: shipmentId }).in('id', c))

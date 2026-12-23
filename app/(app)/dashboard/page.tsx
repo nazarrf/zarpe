@@ -7,14 +7,20 @@ import { Upload, ScanLine, Sparkles } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { FLOW, ISSUES, STALE_DAYS, statusInfo } from '@/lib/labels'
 import { ago, daysInStatus, daysUntil, displayVin, fmtShort, isStale, num } from '@/lib/format'
-import type { Unit } from '@/lib/types'
+import type { DocKind, Unit } from '@/lib/types'
+import { flaggedProof } from '@/lib/proof'
+import { deadlines } from '@/lib/deadlines'
+import { rollup, pct, totals } from '@/lib/money'
+import { usd } from '@/lib/format'
 import { Button, Card, Empty, PageHeader, Spinner, cx } from '@/components/ui'
 import { Contours } from '@/components/AuthScreen'
 
 const title = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
 
 /** Why a unit needs a look, in a few words. */
-function why(u: Unit) {
+function why(u: Unit, kinds?: DocKind[]) {
+  const miss = flaggedProof(u, kinds)
+  if (miss.length) return `No ${miss[0].kind === 'bl' ? 'BL' : 'title'}`
   if (u.issues.includes('missing_vin')) return 'No VIN'
   if (u.issues.includes('vin_check') || u.issues.includes('vin_length')) return 'VIN typo'
   if (u.issues.length) return ISSUES[u.issues[0]].split(' ').slice(0, 3).join(' ')
@@ -42,9 +48,14 @@ export default function DashboardPage() {
         return u?.purchase_date ? differenceInCalendarDays(parseISO(at), parseISO(u.purchase_date)) : null
       })
       .filter((d): d is number => d !== null && d >= 0)
+    const papers = (u: Unit) => flaggedProof(u, data.docKinds?.[u.id]).length
     const attention = units
-      .filter((u) => u.issues.length > 0 || isStale(u))
-      .sort((a, b) => b.issues.length - a.issues.length || daysInStatus(b) - daysInStatus(a))
+      .filter((u) => u.issues.length > 0 || isStale(u) || papers(u) > 0)
+      .sort((a, b) => papers(b) - papers(a) || b.issues.length - a.issues.length || daysInStatus(b) - daysInStatus(a))
+    const money = rollup(units)
+    const byClient = new Map<string, Unit[]>()
+    for (const u of units) if (u.client && totals(u).margin !== null) byClient.set(u.client, [...(byClient.get(u.client) ?? []), u])
+    const clientMoney = [...byClient.entries()].map(([name, us]) => ({ name, ...rollup(us) })).sort((a, b) => b.margin - a.margin).slice(0, 5)
     const oldPurchased = units.filter((u) => u.status === 'purchased' && u.purchase_date && daysInStatus(u) > 30).length
     const upcoming = data.shipments
       .filter((s) => s.status !== 'arrived')
@@ -67,6 +78,9 @@ export default function DashboardPage() {
       oldPurchased,
       upcoming,
       unitsPerShipment,
+      money,
+      clientMoney,
+      due: deadlines(data.shipments),
       from: rank([...units.map((u) => u.port), ...data.shipments.map((s) => s.origin_port)]).slice(0, 2),
       to: rank(data.shipments.map((s) => s.dest_port)).slice(0, 3),
     }
@@ -165,6 +179,22 @@ export default function DashboardPage() {
             <h2 id="sea" className="text-[22px] text-ink">At sea and loading</h2>
             <Link href="/shipments" className="text-sm font-semibold text-brand-700 hover:underline">All shipments</Link>
           </div>
+          {m.due.length > 0 && (
+            <ul className="mt-2 space-y-1.5">
+              {m.due.slice(0, 4).map((d) => (
+                <li key={d.shipment.id + d.kind}>
+                  <button
+                    onClick={() => openShipment(d.shipment.id)}
+                    className={cx('flex w-full justify-between gap-3 rounded-md px-3 py-2 text-left text-sm', d.urgent ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-800')}
+                  >
+                    <span className="font-semibold">{d.shipment.ref}</span>
+                    <span>{d.text}</span>
+                  </button>
+                </li>
+              ))}
+              {m.due.length > 4 && <li className="px-3 text-xs text-muted">and {m.due.length - 4} more deadline{m.due.length - 4 === 1 ? '' : 's'} this week</li>}
+            </ul>
+          )}
           {m.upcoming.length === 0 ? (
             <div className="mt-2 border-t border-line pt-4">
               <p className="text-sm text-muted">Group units under a Bill of Lading to track the vessel and ETA, and move them all at once.</p>
@@ -210,7 +240,7 @@ export default function DashboardPage() {
                   <button onClick={() => openUnit(u.id)} className="w-full py-2.5 text-left">
                     <span className="flex justify-between gap-3">
                       <span className="truncate font-vin text-[14px] font-semibold text-ink hover:underline">{displayVin(u)}</span>
-                      <span className="shrink-0 text-[13px] font-bold text-route">{why(u)}</span>
+                      <span className="shrink-0 text-[13px] font-bold text-route">{why(u, data.docKinds?.[u.id])}</span>
                     </span>
                     <span className="block truncate text-[13px] text-muted">{[u.client, u.supplier && `from ${u.supplier}`].filter(Boolean).join(', ') || 'No client yet'}</span>
                   </button>
@@ -244,6 +274,42 @@ export default function DashboardPage() {
         </section>
       </div>
 
+      <section aria-labelledby="money" className="mt-12">
+        <div className="flex items-baseline justify-between">
+          <h2 id="money" className="text-[22px] text-ink">Margin</h2>
+          <span className="text-sm text-muted">{m.money.priced ? `${num(m.money.priced)} of ${num(m.total)} units have a sale price` : 'Add a sale price and costs on any unit to see margin here'}</span>
+        </div>
+        {m.money.priced > 0 ? (
+          <div className="mt-2 grid gap-8 border-t border-line pt-5 lg:grid-cols-3">
+            <div className="grid grid-cols-3 gap-4 lg:col-span-1 lg:grid-cols-1">
+              <Big label="Sold" value={usd(m.money.sale)} />
+              <Big label="Cost" value={usd(m.money.cost)} />
+              <Big label="Margin" value={usd(m.money.margin)} note={`${pct(m.money.margin, m.money.sale)}% of sales`} tone={m.money.margin < 0 ? 'bad' : 'good'} />
+            </div>
+            <div className="lg:col-span-2">
+              <p className="text-sm font-semibold text-ink">By client</p>
+              <ul className="mt-2">
+                {m.clientMoney.map((c) => (
+                  <li key={c.name} className="border-t border-line py-2.5">
+                    <span className="flex justify-between gap-3 text-sm">
+                      <span className="truncate font-bold text-ink">{c.name}</span>
+                      <span className={cx('shrink-0 tabular', c.margin < 0 ? 'text-rose-700' : 'text-emerald-700')}>
+                        {usd(c.margin)} <span className="text-muted">on {num(c.priced)} unit{c.priced === 1 ? '' : 's'}, {pct(c.margin, c.sale)}%</span>
+                      </span>
+                    </span>
+                    <span className="mt-2 flex h-1 overflow-hidden rounded-full bg-shoal">
+                      <span className="bg-route" style={{ width: `${Math.max(0, pct(c.margin, c.sale))}%` }} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-2 border-t border-line pt-4 text-sm text-muted">Open a unit and use the Cost &amp; margin tab: an estimate when you buy, the actual when the invoice arrives, and what the client paid.</p>
+        )}
+      </section>
+
       {data.recent.length > 0 && (
         <section aria-labelledby="log" className="mt-12">
           <h2 id="log" className="text-[22px] text-ink">Latest moves</h2>
@@ -271,5 +337,15 @@ export default function DashboardPage() {
         </section>
       )}
     </>
+  )
+}
+
+function Big({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: 'good' | 'bad' }) {
+  return (
+    <div>
+      <p className="text-sm text-muted">{label}</p>
+      <p className={cx('font-serif text-[32px] italic leading-tight', tone === 'bad' ? 'text-rose-700' : tone === 'good' ? 'text-emerald-700' : 'text-ink')}>{value}</p>
+      {note && <p className="text-xs text-muted">{note}</p>}
+    </div>
   )
 }

@@ -12,6 +12,8 @@ export const emptyShipment = (client: string | null = null): ShipmentInput => ({
   dest_port: null,
   etd: null,
   eta: null,
+  cutoff: null,
+  free_until: null,
   status: 'booked',
   notes: null,
 })
@@ -46,6 +48,12 @@ export function ShipmentForm({ value, onChange, clients }: { value: ShipmentInpu
       </Field>
       <Field label="ETA">
         <Input type="date" value={value.eta ?? ''} onChange={set('eta')} />
+      </Field>
+      <Field label="Terminal cut-off" hint="Last day to deliver to the terminal">
+        <Input type="date" value={value.cutoff ?? ''} onChange={set('cutoff')} />
+      </Field>
+      <Field label="Free time ends" hint="At destination, before storage charges">
+        <Input type="date" value={value.free_until ?? ''} onChange={set('free_until')} />
       </Field>
       <Field label="Notes" className="col-span-2">
         <Textarea className="h-16" value={value.notes ?? ''} onChange={set('notes')} placeholder="Booking details, container count…" />
