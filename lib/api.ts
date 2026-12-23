@@ -51,7 +51,7 @@ function withoutEmptyV4<T extends Partial<ShipmentInput>>(s: T): T {
 
 /** Turns a missing-column error from an older database into a plain message. */
 function explain(msg: string) {
-  return /column .*(costs|sale_price|cutoff|free_until)/i.test(msg) || /(costs|sale_price|cutoff|free_until).*schema cache/i.test(msg)
+  return /column .*(costs|sale_price|cutoff|free_until|payments)/i.test(msg) || /(costs|sale_price|cutoff|free_until|payments).*schema cache/i.test(msg)
     ? 'This needs a quick database update (v4) before it can be saved. Ask your Zarpe admin.'
     : msg
 }

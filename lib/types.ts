@@ -1,4 +1,5 @@
 import type { UnitCosts } from './money'
+import type { Payment } from './payments'
 
 export type Status = 'purchased' | 'pickup' | 'in_transit' | 'at_port' | 'shipped' | 'delivered' | 'on_hold'
 export type UnitKind = 'reefer' | 'dry_van' | 'trailer' | 'rv' | 'truck' | 'reefer_unit' | 'genset' | 'other'
@@ -30,6 +31,8 @@ export type Unit = {
   /** Added in supabase/v4-money-deadlines.sql; missing on older databases. */
   costs?: UnitCosts | null
   sale_price?: number | null
+  /** Payments to the supplier for this unit (v4). */
+  payments?: Payment[] | null
 }
 
 export type Shipment = {

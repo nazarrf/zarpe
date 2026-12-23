@@ -9,6 +9,7 @@ import { displayVin } from '@/lib/format'
 import { deadlines } from '@/lib/deadlines'
 import { flaggedProof } from '@/lib/proof'
 import { rollup, pct } from '@/lib/money'
+import { bySupplier } from '@/lib/payments'
 import { Logo } from './AuthScreen'
 import { Avatar, Menu, cx } from './ui'
 import { UnitDrawer } from './UnitDrawer'
@@ -18,13 +19,14 @@ import { ImportModal } from './ImportModal'
 import { ReadDocModal } from './ReadDocModal'
 import { AskPanel } from './AskPanel'
 
-// Each screen has a number key, like a terminal's function keys. Press 1 to 5 anywhere outside a text box.
+// Each screen has a number key, like a terminal's function keys. Press 1 to 6 anywhere outside a text box.
 const NAV = [
   { href: '/dashboard', label: 'Overview', key: '1' },
   { href: '/units', label: 'Units', key: '2' },
   { href: '/shipments', label: 'Shipments', key: '3' },
-  { href: '/clients', label: 'Clients', key: '4' },
-  { href: '/settings', label: 'Settings', key: '5' },
+  { href: '/suppliers', label: 'Suppliers', key: '4' },
+  { href: '/clients', label: 'Clients', key: '5' },
+  { href: '/settings', label: 'Settings', key: '6' },
 ]
 
 export function AppShell({ children, onSignOut }: { children: ReactNode; onSignOut: () => void }) {
@@ -257,6 +259,7 @@ function Ticker() {
     const papers = data.units.filter((u) => flaggedProof(u, data.docKinds?.[u.id]).length).length
     const dl = deadlines(data.shipments)
     const m = rollup(data.units)
+    const owedSup = bySupplier(data.units).reduce((a, r) => a + r.balance, 0)
     return [
       { k: 'UNITS', v: data.units.length },
       { k: 'AT PORT', v: by('at_port') },
@@ -265,6 +268,7 @@ function Ticker() {
       { k: 'ON HOLD', v: by('on_hold'), tone: by('on_hold') ? 'bad' : undefined },
       { k: 'MISSING PAPERS', v: papers, tone: papers ? 'bad' : 'good' },
       { k: 'DEADLINES 7D', v: dl.length, tone: dl.some((d) => d.urgent) ? 'bad' : dl.length ? 'warn' : 'good' },
+      ...(owedSup ? [{ k: 'OWED SUPPLIERS', v: `$${Math.round(owedSup / 1000).toLocaleString('en-US')}K` }] : []),
       ...(m.priced ? [{ k: 'MARGIN', v: `${pct(m.margin, m.sale)}%`, tone: m.margin >= 0 ? 'good' : 'bad' }] : []),
     ] as { k: string; v: number | string; tone?: 'good' | 'bad' | 'warn' }[]
   }, [data])
