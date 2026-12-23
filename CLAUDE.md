@@ -13,22 +13,24 @@ The owner is non-technical: keep explanations short and plain, and do the work r
 
 ## Stack
 
-Next.js 14 App Router, TypeScript, Tailwind 3, Supabase (auth, Postgres with row-level security, storage bucket `unit-docs`), lucide-react, date-fns, read-excel-file. Fonts are self-hosted with @fontsource (Karla body, Spectral headings) because builds can't reach Google Fonts.
+Next.js 14 App Router, TypeScript, Tailwind 3, Supabase (auth, Postgres with row-level security, storage bucket `unit-docs`), lucide-react, date-fns, read-excel-file. Fonts are self-hosted with @fontsource (IBM Plex Sans and Plex Mono) because builds can't reach Google Fonts.
 
 ## Layout
 
 - `app/page.tsx`: public sales page (English and Spanish, pricing, free trial button).
 - `app/(app)/`: the signed-in app. `layout.tsx` handles sign-in, joining a company by invite, and wraps pages in `PlanGate` (trial countdown and lock).
-  - `dashboard` (Overview), `units`, `shipments`, `clients`, `settings`, `billing`.
+  - `dashboard` (Overview), `units`, `shipments`, `orders` (purchase orders), `suppliers` (payments owed and paid, partner links), `clients` (sales and payments in), `calculator` (landed cost and quotes), `activity` (log), `invoice` (proforma/commercial PDF), `settings`, `billing`.
+- `app/p/[token]/page.tsx`: supplier and forwarder portal (needs `supabase/v6-partner-portals.sql`).
+- `app/api/track`: live vessel tracking through Terminal49 (`TERMINAL49_API_KEY`, server only).
 - `app/s/[token]/page.tsx`: client status page, Spanish by default, reads the `client_portal` database function. Never shows cost, supplier, invoice or notes.
 - `components/`: `AppShell` (top menu and search), `UnitDrawer`, `ShipmentDrawer`, `ImportModal` (any spreadsheet with column matching), `Modals` (update by VIN, clean up statuses, shipment dialogs), `ui.tsx`.
 - `lib/`: `api.ts` (all database calls), `store.tsx` (app state), `importPagos.ts` (JES's own PAGOS A PROVEEDOR sheet), `importGeneric.ts` (any other sheet), `config.ts` (plans, prices, contact email, Stripe links), `labels.ts` (statuses), `vin.ts` (VIN check digit).
-- `supabase/*.sql`: the database setup, already applied to the live project, kept for reference.
+- `supabase/*.sql`: the database setup. Up to v2 is applied to the live project. v3 (invites), v4 (money, deadlines, payments), v5 (activity log, purchase orders) and v6 (partner portals) are written but NOT applied; apply only with the owner's OK. The app works without them and shows "database update needed".
 - `scripts/make-demo.ts` and `public/demo*.json`: demo data for local screenshots only. Never deploy `public/demo*.json` or `data/`.
 
 ## Design
 
-Bloomberg-terminal look (owner asked for it on 2026-12-23): black canvas `#000`, panels `#0A0A0A` (`bg-panel`, never `bg-white`), lines `#262626`, ink `#E8E8E8`, amber accent `#FF9F1C` (`route`, `brand-600`; text on amber is `text-onbrand`, black). Green `emerald` is good, red `rose` is bad. IBM Plex Sans for text, IBM Plex Mono for headings, figures, VINs and table headers (`font-serif` now maps to the mono, kept for the big figures). Square corners. Number keys 1 to 9 switch screens, `A` opens Ask AI, `/` focuses search. Colors live in `tailwind.config.ts`; the slate/amber/sky/violet/emerald/rose scales are inverted there so low numbers are dark tints and high numbers are light text.
+Terminal look inspired by Bloomberg but with Zarpe's own colors (owner, 2026-12-23: approximate, not a copy): "night harbor" blue-black canvas `#05080D`, panels `#0B1018` (`bg-panel`, never `bg-white`), lines `#1E2836`, ink `#E4EAF2`, signal-orange accent `#FF6B2C` (`route`, `brand-600`; text on it is `text-onbrand`, black), chart-cyan h2 `#7CC8E0`. Green `emerald` is good, magenta-red `rose` is bad. IBM Plex Sans for text, IBM Plex Mono for headings, figures, VINs and table headers (`font-serif` maps to the mono). Square corners. Number keys 1 to 9 switch screens, `A` opens Ask AI, `/` focuses search. Colors live in `tailwind.config.ts`; the slate/amber/sky/violet/emerald/rose scales are inverted there so low numbers are dark tints and high numbers are light text.
 
 ## AI
 
